@@ -7,16 +7,16 @@
   <style>
     :root {
       color-scheme: light;
-      --bg: #f7f4ee;
+      --bg: #ffffff;
       --surface: #ffffff;
-      --surface-soft: #f0e8db;
-      --text: #202124;
-      --muted: #626870;
-      --line: #d7cfc2;
-      --accent: #0c6b58;
-      --accent-strong: #08483d;
-      --accent-soft: #dceee9;
-      --shadow: 0 14px 38px rgba(40, 34, 24, 0.10);
+      --surface-soft: #f4f4f4;
+      --text: #111111;
+      --muted: #606060;
+      --line: #d8d8d8;
+      --accent: #111111;
+      --accent-strong: #000000;
+      --accent-soft: #f2f2f2;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
     }
 
     * {
@@ -26,10 +26,7 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background:
-        linear-gradient(135deg, rgba(12, 107, 88, 0.10), transparent 38%),
-        linear-gradient(225deg, rgba(178, 86, 30, 0.10), transparent 36%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.5;
@@ -56,7 +53,7 @@
 
     .eyebrow {
       margin: 0 0 10px;
-      color: var(--accent-strong);
+      color: var(--text);
       font-size: 0.78rem;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -68,7 +65,8 @@
       max-width: 780px;
       font-size: clamp(2.2rem, 5vw, 4.9rem);
       line-height: 0.96;
-      letter-spacing: 0;
+      letter-spacing: -0.045em;
+      font-weight: 650;
     }
 
     .intro {
@@ -90,15 +88,15 @@
       height: 44px;
       padding: 0 14px;
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 4px;
       background: var(--surface);
       color: var(--text);
       font: inherit;
-      box-shadow: 0 4px 16px rgba(40, 34, 24, 0.06);
+      box-shadow: none;
     }
 
     .search:focus {
-      outline: 3px solid rgba(12, 107, 88, 0.20);
+      outline: 3px solid rgba(0, 0, 0, 0.14);
       border-color: var(--accent);
     }
 
@@ -121,9 +119,9 @@
       min-height: 36px;
       padding: 6px 12px;
       border: 1px solid var(--line);
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.60);
-      color: var(--accent-strong);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text);
       font-size: 0.92rem;
       font-weight: 700;
       text-decoration: none;
@@ -171,9 +169,9 @@
       gap: 12px;
       min-height: 176px;
       padding: 18px;
-      border: 1px solid rgba(215, 207, 194, 0.92);
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface);
       box-shadow: var(--shadow);
     }
 
@@ -201,7 +199,7 @@
     .path {
       max-width: 100%;
       overflow-wrap: anywhere;
-      color: #786f63;
+      color: #6a6a6a;
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
       font-size: 0.75rem;
     }
@@ -219,7 +217,7 @@
       justify-content: center;
       min-height: 36px;
       padding: 7px 12px;
-      border-radius: 7px;
+      border-radius: 4px;
       background: var(--accent);
       color: #ffffff;
       font-size: 0.9rem;
@@ -229,9 +227,9 @@
     }
 
     .button.secondary {
-      border: 1px solid rgba(12, 107, 88, 0.35);
+      border: 1px solid var(--line);
       background: var(--accent-soft);
-      color: var(--accent-strong);
+      color: var(--text);
     }
 
     .button:focus,
@@ -241,8 +239,8 @@
 
     .button.secondary:focus,
     .button.secondary:hover {
-      background: #c7e2da;
-      color: var(--accent-strong);
+      background: #e5e5e5;
+      color: var(--text);
     }
 
     .hidden {
@@ -254,7 +252,7 @@
       padding: 24px;
       border: 1px dashed var(--line);
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.55);
+      background: #fafafa;
       color: var(--muted);
       text-align: center;
     }
@@ -265,6 +263,50 @@
       border-top: 1px solid var(--line);
       color: var(--muted);
       font-size: 0.9rem;
+    }
+
+    .about-button {
+      min-height: 40px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--surface);
+      color: var(--text);
+      font: 700 0.88rem/1 inherit;
+      cursor: pointer;
+    }
+
+    .about-button:hover,
+    .about-button:focus-visible { background: var(--surface-soft); }
+
+    dialog {
+      width: min(560px, calc(100% - 32px));
+      padding: 0;
+      border: 1px solid #1a1a1a;
+      border-radius: 4px;
+      background: #ffffff;
+      color: #111111;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.22);
+    }
+
+    dialog::backdrop { background: rgba(0, 0, 0, 0.42); }
+
+    .dialog-panel { position: relative; padding: 30px; }
+    .dialog-panel h2 { margin: 0 0 14px; font-size: 1.55rem; }
+    .dialog-panel p { margin: 0 0 13px; color: var(--muted); }
+    .dialog-panel .eyebrow { margin-bottom: 8px; }
+    .dialog-actions { display: flex; justify-content: flex-end; margin-top: 24px; }
+    .dialog-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 1.4rem;
+      cursor: pointer;
     }
 
     @media (max-width: 780px) {
@@ -298,7 +340,8 @@
       </div>
       <div class="tools" aria-label="Index tools">
         <input class="search" id="search" type="search" placeholder="Filter simulations..." aria-label="Filter simulations">
-        <p class="note">Tip: keep this page in the repository root so the relative links resolve correctly.</p>
+        <button class="about-button" id="aboutCollection" type="button">About this collection</button>
+        <p class="note">Each README explains the scope and context of its demo.</p>
       </div>
     </header>
 
@@ -307,7 +350,6 @@
       <a href="#networks">Networks and dynamics</a>
       <a href="#learning">Learning and plasticity</a>
       <a href="#meanfield">Mean-field experiments</a>
-      <a href="#local">Additional local files</a>
     </nav>
 
     <main>
@@ -321,10 +363,10 @@
             <h3>Shishi-odoshi Leaky Integrate-And-Fire Neuron</h3>
             <p>Explore input current, leak, threshold, reset, and refractoriness through a simulated Japanese water clapper.</p>
             <div class="demo-footer">
-              <span class="path">LIF neuron shishi-odoshi/index.html</span>
+              <span class="path">LIF Bird/shishi-odoshi-neuron.html</span>
               <span class="actions">
-                <a class="button" href="LIF%20neuron%20shishi-odoshi/index.html">Open</a>
-                <a class="button secondary" href="LIF%20neuron%20shishi-odoshi/README.md">Explanation</a>
+                <a class="button" href="LIF%20Bird/shishi-odoshi-neuron.html">Open</a>
+                <a class="button secondary" href="LIF%20Bird/README.md">Explanation</a>
               </span>
             </div>
           </article>
@@ -504,6 +546,18 @@
               </span>
             </div>
           </article>
+
+          <article class="demo" data-demo>
+            <h3>Random Recurrent Network Return Maps</h3>
+            <p>Reproduce the qualitative return-map analysis of autonomous and stimulus-forced recurrent activity from Daucé et al. (1998).</p>
+            <div class="demo-footer">
+              <span class="path">Dynamics of RNN Reservoirs/rrnn-return-maps.html</span>
+              <span class="actions">
+                <a class="button" href="Dynamics%20of%20RNN%20Reservoirs/rrnn-return-maps.html">Open</a>
+                <a class="button secondary" href="Dynamics%20of%20RNN%20Reservoirs/README.md">Explanation</a>
+              </span>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -536,6 +590,18 @@
               </span>
             </div>
           </article>
+
+          <article class="demo" data-demo>
+            <h3>Hebbian Learning From A Camera</h3>
+            <p>Drive a recurrent neural sheet with camera luminance and inspect covariance-based Hebbian changes in its sparse recurrent weights.</p>
+            <div class="demo-footer">
+              <span class="path">Hebb in 2D/Hebb_and_camera.html</span>
+              <span class="actions">
+                <a class="button" href="Hebb%20in%202D/Hebb_and_camera.html">Open</a>
+                <a class="button secondary" href="Hebb%20in%202D/README.md">Explanation</a>
+              </span>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -546,77 +612,13 @@
         </div>
         <div class="grid">
           <article class="demo" data-demo>
-            <h3>Multilayer Tanh/Sigmoid Stack</h3>
-            <p>Open the current logging-and-traces version of the multilayer mean-field demo.</p>
+            <h3>Layered Neural Sheet</h3>
+            <p>Explore propagation, recurrence, feedforward and feedback coupling, and single-neuron traces across three tanh neural sheets.</p>
             <div class="demo-footer">
-              <span class="path">Multi Layer Meanfield Network/meanfield_layers_demo/index.html</span>
+              <span class="path">Multi Layer Meanfield Network/index.html</span>
               <span class="actions">
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/meanfield_layers_demo/index.html">Open</a>
-                <a class="button secondary" href="Multi%20Layer%20Meanfield%20Network/meanfield_layers_demo/README.md">Explanation</a>
-              </span>
-            </div>
-          </article>
-
-          <article class="demo" data-demo>
-            <h3>Multilayer Tanh Stack V6</h3>
-            <p>Open the standalone current version of the multilayer tanh stack.</p>
-            <div class="demo-footer">
-              <span class="path">Multi Layer Meanfield Network/multi_layer_tanh_v6.html</span>
-              <span class="actions">
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/multi_layer_tanh_v6.html">Open</a>
+                <a class="button" href="Multi%20Layer%20Meanfield%20Network/index.html">Open</a>
                 <a class="button secondary" href="Multi%20Layer%20Meanfield%20Network/README.md">Explanation</a>
-              </span>
-            </div>
-          </article>
-
-          <article class="demo" data-demo>
-            <h3>Earlier Stack Experiments</h3>
-            <p>Open earlier versions of the multilayer stack experiments.</p>
-            <div class="demo-footer">
-              <span class="path">v1, v2, v3, v4, v5</span>
-              <span>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/multi_layer_v1.html">v1</a>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/multi_layer_v2.html">v2</a>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/multi_layer_tanh_v3.html">v3</a>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/multi_layer_tanh_v4.html">v4</a>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/multi_layer_tanh_v5.html">v5</a>
-                <a class="button secondary" href="Multi%20Layer%20Meanfield%20Network/README.md">Explanation</a>
-              </span>
-            </div>
-          </article>
-
-          <article class="demo" data-demo>
-            <h3>Neural-Grid Experiments</h3>
-            <p>Open the grid-based mean-field experiment variants.</p>
-            <div class="demo-footer">
-              <span class="path">tanh_grid_v1 through tanh_grid_v5</span>
-              <span>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/tanh_grid_v1.html">v1</a>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/tanh_grid_v2.html">v2</a>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/tanh_grid_v3.html">v3</a>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/tanh_grid_v4.html">v4</a>
-                <a class="button" href="Multi%20Layer%20Meanfield%20Network/tanh_grid_v5.html">v5</a>
-                <a class="button secondary" href="Multi%20Layer%20Meanfield%20Network/README.md">Explanation</a>
-              </span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section id="local" data-section>
-        <div class="section-heading">
-          <h2>Additional Local Files</h2>
-          <span class="count" data-count></span>
-        </div>
-        <div class="grid">
-          <article class="demo" data-demo>
-            <h3>LIF Bird</h3>
-            <p>Open the standalone shishi-odoshi neuron file in the LIF Bird folder.</p>
-            <div class="demo-footer">
-              <span class="path">LIF Bird/shishi-odoshi-neuron.html</span>
-              <span class="actions">
-                <a class="button" href="LIF%20Bird/shishi-odoshi-neuron.html">Open</a>
-                <a class="button secondary" href="LIF%20Bird/README.md">Explanation</a>
               </span>
             </div>
           </article>
@@ -627,15 +629,48 @@
     </main>
 
     <footer>
-      Local index for this repository. Open <strong>README.md</strong> for the public GitHub Pages links, or visit the <a href="https://github.com/MRIO/NeuroAI_explainers">GitHub repository</a>.
+      <div>Read the <a href="README.md">collection README</a> or visit the <a href="https://github.com/MRIO/NeuroAI_explainers">GitHub repository</a>.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;font-size:.82rem;">
+        <span>Collection version 1.0.0</span><span aria-hidden="true">·</span>
+        <span>Conceived, curated, and reviewed by <a href="https://neuro.nl/research/MarioNegrello">Mario Negrello</a></span>
+      </div>
     </footer>
   </div>
+
+  <dialog id="collectionDialog" aria-labelledby="collectionDialogTitle">
+    <form class="dialog-panel" method="dialog">
+      <button class="dialog-close" value="close" aria-label="Close">×</button>
+      <p class="eyebrow">About this collection</p>
+      <h2 id="collectionDialogTitle">Different questions need different depths.</h2>
+      <p>These explainers were built for different teaching moments. Some are compact demonstrations that isolate one mechanism; others are longer, multi-stage explorations with equations, references, and open-ended controls.</p>
+      <p>The variation is intentional. Use each project’s README to see its scope, assumptions, and suggested path through the interaction.</p>
+      <div class="dialog-actions">
+        <button class="button" value="close">Explore the collection</button>
+      </div>
+    </form>
+  </dialog>
 
   <script>
     const search = document.querySelector("#search");
     const demos = Array.from(document.querySelectorAll("[data-demo]"));
     const sections = Array.from(document.querySelectorAll("[data-section]"));
     const empty = document.querySelector("#empty");
+    const collectionDialog = document.querySelector("#collectionDialog");
+    const aboutCollection = document.querySelector("#aboutCollection");
+
+    function openCollectionDialog() {
+      if (typeof collectionDialog.showModal === "function") collectionDialog.showModal();
+      else collectionDialog.setAttribute("open", "");
+    }
+
+    aboutCollection.addEventListener("click", openCollectionDialog);
+
+    let hasSeenDepthNote = false;
+    try { hasSeenDepthNote = localStorage.getItem("neuroai-depth-note-v1") === "seen"; } catch (_) {}
+    if (!hasSeenDepthNote) requestAnimationFrame(openCollectionDialog);
+    collectionDialog.addEventListener("close", () => {
+      try { localStorage.setItem("neuroai-depth-note-v1", "seen"); } catch (_) {}
+    });
 
     function updateCounts() {
       sections.forEach((section) => {

@@ -214,6 +214,8 @@ pre { margin: 0; padding: 14px 16px; border-top: 1px solid var(--line); overflow
 footer { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 22px; font-size: 0.84rem; color: var(--muted); }
 footer .cite { max-width: 70ch; }
 .qrwrap { display: flex; align-items: center; gap: 12px; }
+.explainer-meta { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 10px; padding-top: 14px; border-top: 1px solid var(--line); font: 500 0.76rem/1.5 var(--ff-body); }
+.explainer-meta a { color: var(--fg); }
 #qr { background: #ffffff; padding: 6px; border-radius: 6px; width: 100px; height: 100px; flex: none; }
 #qr img, #qr canvas { width: 88px !important; height: 88px !important; display: block; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -530,6 +532,11 @@ footer .cite { max-width: 70ch; }
     <div class="qrwrap">
       <div id="qr" aria-label="QR code linking to the NeuroAI explainers"></div>
       <div>More explainers<br><a href="https://mrio.github.io/NeuroAI_explainers/" target="_blank" rel="noopener">mrio.github.io/NeuroAI_explainers</a></div>
+    </div>
+    <div class="explainer-meta" aria-label="Explainer information">
+      <span>Version 1.0.0</span><span aria-hidden="true">·</span>
+      <a href="README.md">README</a><span aria-hidden="true">·</span>
+      <span>Conceived, curated, and reviewed by <a href="https://neuro.nl/research/MarioNegrello">Mario Negrello</a></span>
     </div>
   </footer>
 </div>

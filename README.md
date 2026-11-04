@@ -2,14 +2,16 @@
 
 A collection of self-contained, interactive explainers about computational neuroscience, dynamical systems, and neural networks. Most demos run entirely in the browser: open a link below and experiment with the controls.
 
+The collection deliberately varies in depth. Some pages are compact demonstrations of one mechanism; others are longer, multi-stage explainers with mathematical and scientific context. Each project README describes its scope and intended use.
+
 ## Live demos
 
 GitHub Pages serves the demos directly from this repository.
 
 ### Neurons, sensory systems, and receptive fields
 
-- [Shishi-odoshi leaky integrate-and-fire neuron](https://mrio.github.io/NeuroAI_explainers/LIF%20neuron%20shishi-odoshi/) — explore input current, leak, threshold, reset, and refractoriness through a simulated Japanese water clapper.
-  - Explanation: [project README](LIF%20neuron%20shishi-odoshi/README.md)
+- [Shishi-odoshi leaky integrate-and-fire neuron](https://mrio.github.io/NeuroAI_explainers/LIF%20Bird/shishi-odoshi-neuron.html) — explore input current, leak, threshold, reset, and refractoriness through a simulated Japanese water clapper.
+  - Explanation: [project README](LIF%20Bird/README.md)
 - [Adaptive exponential (AdEx) spiking neuron phase space](https://mrio.github.io/NeuroAI_explainers/Spiking%20Neuron%20%28AdEx%29/adex_phase_space_v5.html) — explore AdEx trajectories, nullclines, and firing behavior.
   - Explanation: [project README](Spiking%20Neuron%20%28AdEx%29/README.md)
 - [LGN ON/OFF center-surround cells](https://mrio.github.io/NeuroAI_explainers/LGN_on_off_cells/lgn_on_off_center_surround.html) — interact with center-surround receptive fields.
@@ -41,6 +43,8 @@ GitHub Pages serves the demos directly from this repository.
   - Explanation: [project README](RNN%20eigen%20explorer/README.md)
 - [Small RNN Eigenspace Explorer](https://mrio.github.io/NeuroAI_explainers/small%20RNN%20eigenspace%20explorer/) — a compact version of the RNN eigenspace demo.
   - Explanation: [project README](small%20RNN%20eigenspace%20explorer/README.md)
+- [Random recurrent network return maps](https://mrio.github.io/NeuroAI_explainers/Dynamics%20of%20RNN%20Reservoirs/rrnn-return-maps.html) — reproduce the qualitative return-map analysis of autonomous and stimulus-forced recurrent activity from Daucé et al. (1998).
+  - Explanation: [project README](Dynamics%20of%20RNN%20Reservoirs/README.md)
 
 ### Learning and plasticity
 
@@ -48,16 +52,12 @@ GitHub Pages serves the demos directly from this repository.
   - Explanation: [project README](Autoencoder/README.md)
 - [Stabilizing Hebbian Learning: Oja's Rule](https://mrio.github.io/NeuroAI_explainers/Stabilizing%20Hebbian%20Learning/oja_rule.html) — see how Oja's rule keeps Hebbian weights bounded while extracting the strongest correlated input direction.
   - Explanation: [project README](Stabilizing%20Hebbian%20Learning/README.md)
+- [Hebbian learning from a camera](https://mrio.github.io/NeuroAI_explainers/Hebb%20in%202D/Hebb_and_camera.html) — drive a recurrent neural sheet with camera luminance and inspect covariance-based Hebbian changes in its sparse recurrent weights.
+  - Explanation: [project README](Hebb%20in%202D/README.md)
 
 ### Multilayer and mean-field experiments
 
-- [Multilayer tanh/sigmoid stack](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/meanfield_layers_demo/) — the current logging-and-traces version.
-  - Explanation: [project README](Multi%20Layer%20Meanfield%20Network/meanfield_layers_demo/README.md)
-- [Multilayer tanh stack v6](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/multi_layer_tanh_v6.html) — the standalone current version.
-  - Explanation: [project README](Multi%20Layer%20Meanfield%20Network/README.md)
-- Earlier stack experiments: [v1](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/multi_layer_v1.html), [v2](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/multi_layer_v2.html), [v3](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/multi_layer_tanh_v3.html), [v4](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/multi_layer_tanh_v4.html), and [v5](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/multi_layer_tanh_v5.html).
-  - Explanation: [project README](Multi%20Layer%20Meanfield%20Network/README.md)
-- Neural-grid experiments: [v1](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/tanh_grid_v1.html), [v2](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/tanh_grid_v2.html), [v3](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/tanh_grid_v3.html), [v4](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/tanh_grid_v4.html), and [v5](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/tanh_grid_v5.html).
+- [Layered neural sheet](https://mrio.github.io/NeuroAI_explainers/Multi%20Layer%20Meanfield%20Network/) — explore propagation, recurrence, feedforward and feedback coupling, and single-neuron traces across three tanh neural sheets.
   - Explanation: [project README](Multi%20Layer%20Meanfield%20Network/README.md)
 
 ## Running locally
@@ -67,3 +67,5 @@ Clone the repository and open any HTML file in a modern browser. The demos are s
 ## License
 
 Released under the [MIT License](LICENSE).
+
+Conceived, curated, and reviewed by [Mario Negrello](https://neuro.nl/research/MarioNegrello).

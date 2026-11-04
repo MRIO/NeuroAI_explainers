@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Multi-layer Tanh/Sigmoid Stack (Logging + Traces)</title>
+  <title>Layered Neural Sheet</title>
   <style>
     body {
       font-family: system-ui, sans-serif;
@@ -110,6 +110,18 @@
       border-top: 1px solid #333;
       margin: 8px 0;
     }
+    .explainer-meta {
+      margin-top: 12px;
+      padding-top: 14px;
+      border-top: 1px solid #333;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      color: #aaa;
+      font-size: 0.76rem;
+      line-height: 1.5;
+    }
+    .explainer-meta a { color: #eee; text-underline-offset: 3px; }
   </style>
 </head>
 <body>
@@ -176,21 +188,11 @@
 
     <hr>
 
-    <!-- Leak & nonlinearity -->
+    <!-- Leak -->
     <div class="control-group">
       <label for="leak">Leak (update fraction λ)</label>
       <input type="range" id="leak" min="0" max="1" step="0.01" value="0.92">
       <div class="small">0 = frozen, 1 = full nonlinearity update.</div>
-    </div>
-
-    <div class="control-group">
-      <label>
-        <input type="checkbox" id="useSigmoid">
-        Use sigmoid nonlinearity (instead of tanh)
-      </label>
-      <div class="small">
-        Logistic σ(x) mapped to [-1,1]: 2σ(x)−1. Tanh is default.
-      </div>
     </div>
 
     <div class="control-group">
@@ -268,7 +270,7 @@
 
 
     <p class="small">
-      - 3 layers, each 60×60 tanh/sigmoid neurons<br>
+      - 3 layers, each 60×60 tanh neurons<br>
       - Local kernel: Gaussian or Mexican hat (zero integral)<br>
       - Local + random within-layer connectivity<br>
       - Local feedforward & optional local feedback across layers<br>
@@ -276,12 +278,13 @@
       - Compressed effective connectivity as inset (top-right)<br>
       - Clickable neurons with activity traces over time
     </p>
-  </div>
 
-<!-- At the bottom/right of the UI -->
-<div style="position:fixed; bottom:8px; right:12px; font-size:11px; color:#777;">
-  Source: <a href="https://github.com/mrio/Neural-Layers-Demo" target="_blank" style="color:#aaa;">GitHub</a>
-</div>
+    <footer class="explainer-meta" aria-label="Explainer information">
+      <span>Version 1.0.0</span><span aria-hidden="true">·</span>
+      <a href="README.md">README</a><span aria-hidden="true">·</span>
+      <span>Conceived, curated, and reviewed by <a href="https://neuro.nl/research/MarioNegrello">Mario Negrello</a></span>
+    </footer>
+  </div>
 
   <script>
     // --------- Parameters ---------
@@ -357,7 +360,6 @@
     const stimStrengthSlider = document.getElementById('stimStrength');
 
     const leakSlider = document.getElementById('leak');
-    const useSigmoidCheckbox = document.getElementById('useSigmoid');
     const gLocalSlider = document.getElementById('gLocal');
     const useMexicanHatCheckbox = document.getElementById('useMexicanHat');
 
@@ -810,8 +812,6 @@
       const gBack = parseFloat(gBackSlider.value);
       const enableBack = enableBackProjCheckbox.checked;
       const stimStrength = parseFloat(stimStrengthSlider.value);
-      const useSigmoid = useSigmoidCheckbox.checked;
-
       if (manualControlCheckbox.checked) {
         walker.x = parseInt(sliderX.value);
         walker.y = parseInt(sliderY.value);
@@ -875,14 +875,7 @@
               input += stim;
             }
 
-            // Nonlinearity: tanh or sigmoid mapped to [-1,1]
-            let nonlin;
-            if (useSigmoid) {
-              const s = 1 / (1 + Math.exp(-input)); // [0,1]
-              nonlin = 2 * s - 1;                   // [-1,1]
-            } else {
-              nonlin = Math.tanh(input);
-            }
+            const nonlin = Math.tanh(input);
 
             nextState[index] = (1.0 - leak) * state[index] + leak * nonlin;
           }
@@ -966,8 +959,7 @@
           manualControl: manualControlCheckbox.checked,
           useMexicanHat: useMexicanHatCheckbox.checked,
           dalesRule: dalesRuleCheckbox.checked,
-          enableBackProj: enableBackProjCheckbox.checked,
-          useSigmoid: useSigmoidCheckbox.checked
+          enableBackProj: enableBackProjCheckbox.checked
         }
       };
 
@@ -1057,4 +1049,3 @@
   </script>
 </body>
 </html>
-
