@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optimal linear decoding</title>
+<meta name="claude:search" content="Interactive explainer for neuroscience students on decoding spiking neurons with optimal linear decoders. It moves from the response function of a leaky integrate-and-fire neuron to tuning curves, the population vector, basis functions and least-squares decoding of arm angle. Readers drag inputs, wind and an arm and watch spike rasters respond. Black serif text on white with pastel figures.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* Black on white in every theme. Hue is reserved for direction; blue marks the decoded estimate. */
+:root,:root[data-theme]{color-scheme:light;--ink:#111;--soft:#5c5c5c;--line:#d9d9d9;--wash:#f6f6f4;--est:oklch(.6 .11 250);--pv:oklch(.72 .11 55)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:20px/1.5 "EB Garamond",Garamond,"Times New Roman",serif;overflow-x:clip;font-variant-numeric:lining-nums}
+h1,h2{font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5.4vw,60px);letter-spacing:-.01em}
+h2{font-size:clamp(30px,3.6vw,40px);margin-bottom:.55em}
+p,ul,ol{max-width:35em;margin:0 0 .9em}
+a{color:inherit;text-underline-offset:.15em;text-decoration-color:#999}
+.in{max-width:1080px;margin:auto;padding:0 max(20px,3vw)}
+section{padding:clamp(36px,5vw,64px) 0 0}
+figure{margin:1.6em 0 1.9em}
+figcaption{max-width:43em;font-size:17px;line-height:1.42;color:var(--soft);margin-top:.7em}
+canvas{display:block;width:100%}
+canvas.drag{cursor:grab;touch-action:none}canvas.drag:active{cursor:grabbing}
+canvas.slide{cursor:ew-resize;touch-action:pan-y}
+.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.even{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}body{font-size:19px}.katex-display>.katex.katex{padding-left:0}.katex{font-size:1em}}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 30px;align-items:center;margin-top:12px;font-size:17px}
+.ctl label{display:grid;grid-template-columns:auto auto;justify-content:space-between;flex:1 1 210px;max-width:330px;column-gap:14px}
+.ctl label output{font-variant-numeric:lining-nums tabular-nums}
+.ctl label.ck{display:flex;flex:0 0 auto;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+input[type=checkbox]{width:19px;height:19px;accent-color:#111;margin:0}
+input[type=range]{grid-column:1/-1;-webkit-appearance:none;appearance:none;width:100%;height:34px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:#111}
+input[type=range]::-moz-range-track{height:1px;background:#111}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#fff;border:1.5px solid #111;cursor:grab}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:1.5px solid #111;cursor:grab}
+button{font:inherit;font-size:17px;min-height:44px;padding:0 16px;background:#fff;color:var(--ink);border:1px solid #111;border-radius:2px;cursor:pointer}
+button:hover{background:var(--wash)}
+.seg{display:inline-flex;flex-wrap:wrap;border:0;padding:0;margin:0;align-items:center}
+.seg span{margin-right:12px}
+.seg button{margin-left:-1px;border-color:#aaa}
+.seg button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
+:focus-visible{outline:2px solid var(--est);outline-offset:3px}
+.read{font-size:19px;margin:12px 0 0;min-height:1.5em;max-width:none}
+details{border-top:1px solid #111;border-bottom:1px solid #111;margin:1.5em 0;max-width:1080px}
+details+details{margin-top:calc(-1.5em - 1px)}
+summary{cursor:pointer;padding:11px 0;list-style:none;display:flex;justify-content:space-between;font-style:italic;font-size:21px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-style:normal;font-size:26px;line-height:1}
+details[open]>summary::after{content:"\2212"}
+details>div{padding:4px 0 18px}
+.katex{font-size:1.06em}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:.8em 0;max-width:42rem}
+.katex-display>.katex{text-align:left;padding-left:1.6em}
+table{border-collapse:collapse;font-size:17px;font-variant-numeric:lining-nums tabular-nums;margin-top:8px}
+td,th{padding:4px 11px;text-align:right;font-weight:400;white-space:nowrap}
+th:first-child{text-align:left;padding-left:0}
+thead th{border-bottom:1px solid #111}tr.sum td,tr.sum th{border-bottom:1px solid var(--line)}
+td:last-child,thead th:last-child{border-left:1px solid #111}
+.k{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:.28em;margin-right:7px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding-top:clamp(32px,5vw,60px)}
+header p{font-size:22px;line-height:1.42;margin-top:.7em;max-width:33em}
+#hero{height:clamp(250px,42vh,400px);margin-top:8px}
+nav{display:flex;gap:22px;justify-content:space-between;white-space:nowrap;font-size:17px;border-top:1px solid #111;border-bottom:1px solid #111;margin-top:26px}
+nav a{flex:none;text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline}
+</style>
+<header>
+<div class="in">
+<h1>Optimal Linear Decoding of Spiking Neurons</h1>
+<p>A hundred neurons fire while an arm moves. No single cell carries the movement, and yet the angle of the arm can be read out of their spikes with nothing more than a weighted sum. This page builds that sum, starting from one neuron.</p>
+</div>
+<canvas id="hero" role="img" aria-label="Raster of one hundred model neurons ordered by preferred direction. A band of activity follows the arm angle, and a black line shows the angle decoded from the spikes."></canvas>
+<div class="in">
+<figcaption>Six seconds of simulated activity. Each row is a neuron, each tick a spike, and rows are ordered and tinted by the direction that the neuron prefers. The black line is the arm angle recovered from the spikes by the decoder described at the end of the page.</figcaption>
+<nav class="scroll" aria-label="Sections">
+<a href="#response">Response Function</a><a href="#lif">LIF</a><a href="#encoding">Encoding</a><a href="#tuning">Tuning Curves</a><a href="#popvec">Population Vector</a><a href="#poplif">LIF Populations</a><a href="#basis">Basis Functions</a><a href="#responses"> Responses</a><a href="#decoding">Optimal Decoding</a>
+</nav>
+</div>
+</header>
+
+<main class="in">
+
+<section id="response">
+<h2>Response Function</h2>
+<p>Inject a constant current into a neuron, count how many spikes it fires per second, and repeat for a range of currents. The resulting curve is the <em>neuronal response function</em>, also called the I×F curve (or f–I curve), because it relates input current \(I\) to firing rate \(f\).</p>
+<p>Many neurons share a standard profile. Weak currents leave the cell silent; above a threshold, the firing rate grows roughly linearly with the current; at strong currents the curve bends and saturates. The saturation is usually due to the refractory period, the short interval after each spike during which the neuron cannot fire again. Lengthen or shorten it below and follow what happens to the ceiling of the curve, and to the range over which the curve is roughly linear.</p>
+<figure>
+<canvas id="c0" class="slide" tabindex="0" role="img" aria-label="Firing rate against input current, with a draggable operating point and the corresponding spike train."></canvas>
+<div class="ctl"><label for="r0">Input current <output id="o0"></output><input type="range" id="r0" min="0" max="15" step="0.1" value="4"></label><label for="t0">Refractory period <output id="ot0"></output><input type="range" id="t0" min="0" max="12" step="0.5" value="5"></label></div>
+<figcaption>Drag along the curve, or use the sliders. The dashed curve shows the same neuron without a refractory period, which is almost straight and keeps rising. The vertical axis is extended when the refractory period is very short. Below the plot is half a second of the spike train, with the refractory period shaded after each spike.</figcaption>
+</figure>
+</section>
+
+<section id="lif">
+<h2>The Leaky Integrate-and-Fire Neuron</h2>
+<p>The leaky integrate-and-fire neuron, or LIF, is a simple model that captures this profile by converting input current into spikes. The membrane is treated as a leaky capacitor: current charges it, the leak drains it, and the voltage settles wherever the two balance.</p>
+<p>\[\tau_m \frac{dV}{dt} = -(V - V_\text{rest}) + R\,I\]</p>
+<p>Whenever \(V\) reaches the threshold \(V_\text{th}\), the model registers a spike, returns the voltage to rest, and holds it there for the refractory period \(t_\text{ref}\). Try to find the smallest current that makes the neuron fire.</p>
+<figure>
+<div class="two flip">
+<canvas id="c1" role="img" aria-label="Membrane voltage of the LIF neuron over 300 milliseconds."></canvas>
+<canvas id="c1b" role="img" aria-label="Response function of the LIF neuron with the present parameters."></canvas>
+</div>
+<div class="ctl"><label for="r1">Input current <output id="o1"></output><input type="range" id="r1" min="0" max="15" step="0.1" value="2.6"></label></div>
+<p class="read" id="t1" aria-live="polite"></p>
+<figcaption>Left, the membrane voltage; the current is switched on at 40&nbsp;ms. The vertical strokes are drawn at the moments of threshold crossing, since the model has no spike shape of its own. Right, the response function that results from the present parameters.</figcaption>
+<details id="lifbox">
+<summary>Parameters of the LIF</summary>
+<div>
+<p>Four parameters set the shape of the response function. Change one at a time and watch which part of the curve moves: the threshold, the slope, or the ceiling.</p>
+<div class="ctl">
+<label for="pt"><span>Time constant \(\tau_m\)</span><output id="opt"></output><input type="range" id="pt" min="5" max="50" step="1" value="20"></label>
+<label for="pr"><span>Resistance \(R\)</span><output id="opr"></output><input type="range" id="pr" min="4" max="20" step="0.5" value="10"></label>
+<label for="pv"><span>Threshold \(V_\text{th}\)</span><output id="opv"></output><input type="range" id="pv" min="-64" max="-45" step="1" value="-55"></label>
+<label for="pf"><span>Refractory period \(t_\text{ref}\)</span><output id="opf"></output><input type="range" id="pf" min="0" max="12" step="0.5" value="5"></label>
+<button id="preset" type="button">Restore defaults</button>
+</div>
+<p style="margin-top:1em">For a constant current the equation can be solved exactly, which gives the curve on the right:</p>
+<p>\[f(I) = \frac{1}{t_\text{ref} + \tau_m \ln\!\left(\dfrac{R I}{R I - (V_\text{th}-V_\text{rest})}\right)} \qquad \text{for } R I > V_\text{th}-V_\text{rest}\]</p>
+<p>The logarithm is the time needed to charge from rest to threshold. As the current grows this time shrinks towards zero, and only \(t_\text{ref}\) remains, so the rate approaches the ceiling \(1/t_\text{ref}\).</p>
+</div>
+</details>
+<details>
+<summary>What the LIF leaves out</summary>
+<div>
+<p>There are many things the LIF does not do. It has no sodium or potassium channels and therefore no spike waveform, it does not adapt to a sustained input, it does not burst or resonate, and it has no dendrites: the whole cell is a single point. It nevertheless captures a core encoding behaviour, the conversion of input strength into spike frequency, and this is the only property needed for the rest of the page.</p>
+</div>
+</details>
+</figure>
+</section>
+
+<section id="encoding">
+<h2>Encoding of Input Current</h2>
+<p>Within the linear part of its response function, a LIF is a very good encoder of its input. The curve rises steadily, so each input is mapped onto one firing frequency, univocally, and the mapping can be followed backwards: whoever observes the frequency can tell which input caused it.</p>
+<p>The precision of this inverse reading depends on the slope. Counting spikes in a window of 200&nbsp;ms can easily miss or gain one spike, which amounts to an uncertainty of 5&nbsp;Hz in the rate. Move the input and look at how wide a range of currents is compatible with the same count.</p>
+<figure>
+<canvas id="c2" class="slide" tabindex="0" role="img" aria-label="Mapping from input current to firing rate and back, with a band showing decoding uncertainty."></canvas>
+<div class="ctl"><label for="r2">Input current <output id="o2"></output><input type="range" id="r2" min="0" max="15" step="0.1" value="3.6"></label></div>
+<p class="read" id="t2" aria-live="polite"></p>
+<figcaption>Encoding follows the arrow from the current up to the curve and across to the firing rate. Decoding returns from the rate to the current; the shaded band shows the inputs that remain possible when the rate is known to within 5&nbsp;Hz.</figcaption>
+</figure>
+<p>A single neuron therefore has a limited working range. Below threshold it reports nothing, and close to saturation very different inputs produce nearly the same rate. Nervous systems cover a wider range of stimuli by distributing the work over several neurons.</p>
+</section>
+
+<section id="tuning">
+<h2>Directional Tuning Curves</h2>
+<p>A cricket feels the air move. Two antenna-like appendages at the rear of its abdomen, the cerci, are covered with fine hairs, and each hair bends most easily along one direction. The mechanoreceptor at its base fires accordingly, which warns the cricket of an approaching predator.</p>
+<p>We reduce the system to four wind-sensitive cells, placed on a Cartesian plane: C0 prefers wind towards 0°, C1 towards 90°, C2 towards 180° and C3 towards 270°. Each of them is a LIF whose input current depends on the wind.</p>
+<figure>
+<div class="two">
+<canvas id="c3" class="drag" tabindex="0" role="img" aria-label="Plane with four wind-sensitive cells around a cricket. Drag the dot, or use the arrow keys, to blow wind in a direction."></canvas>
+<div><canvas id="c3r" role="img" aria-label="Live spike raster of the four cells C0 to C3."></canvas>
+<canvas id="c3t" role="img" aria-label="Bell-shaped tuning curves of the four cells with the current wind direction marked."></canvas></div>
+</div>
+<div class="ctl"><button id="b3" type="button">Pause</button><label class="ck" for="g3"><input type="checkbox" id="g3" checked>Automatic gusts</label><label class="ck" for="h3"><input type="checkbox" id="h3">Hold the dot where it is released</label></div>
+<p class="read" id="t3"></p>
+<figcaption>Pull the dot away from the centre to blow air in that direction; the distance is the wind speed. When released, it springs back. Top right, the spikes of the four cells during the last two seconds. Bottom right, their tuning curves, with the present response of each cell marked by a dot; at less than maximal wind speed the dots lie below the curves.</figcaption>
+</figure>
+<p>The curves at the bottom right are the <em>tuning curves</em>. Each describes how the mean firing rate of one cell depends on the direction of the wind, here with the shape of a Gaussian: the rate is maximal in the cell's <em>preferred direction</em> and falls off on both sides. Neighbouring curves overlap, so nearly every direction activates two cells or more, and it is the ratio between their rates that distinguishes one direction from the next.</p>
+<details>
+<summary>The cells of the real cricket</summary>
+<div>
+<p>The animal has many hundreds of hairs, whose receptors converge on a small set of interneurons in the terminal ganglion. The four-direction arrangement used here is found at that next stage: four low-threshold interneurons have preferred directions near 45°, 135°, 225° and 315° relative to the body axis, spaced by 90° as in our plane. Their measured tuning curves are broad and single-lobed, and are described well by a truncated sine wave. A Gaussian with a width of 50° has nearly the same shape.</p>
+</div>
+</details>
+</section>
+
+<section id="popvec">
+<h2>Population Vector</h2>
+<p>Can the wind direction be recovered from the four firing rates alone? Let each cell vote for its preferred direction with an arrow whose length is its firing rate. Placing the four arrows head to tail gives a resultant vector, the <em>population vector</em>, and its direction is the decoded wind direction.</p>
+<figure>
+<div class="two even">
+<canvas id="c4" class="drag" tabindex="0" role="img" aria-label="Plane with the wind dot and one arrow per cell, scaled by firing rate."></canvas>
+<canvas id="c4b" role="img" aria-label="The four arrows placed head to tail and the resultant vector compared with the true wind direction."></canvas>
+</div>
+<div class="ctl"><button id="b4" type="button">Pause</button><label for="w4">Counting window <output id="ow4"></output><input type="range" id="w4" min="50" max="1000" step="50" value="300"></label></div>
+<p class="read" id="t4"></p>
+<figcaption>Drag the dot; here it stays where it is left. Left, each cell's arrow points in its preferred direction. Right, the same arrows head to tail, with the resultant in blue and the true wind direction dashed. The rates are counted from spikes, so a short counting window makes the estimate tremble.</figcaption>
+</figure>
+<p>Written out per component, with \(a_i\) for the activity of cell C\(i\), the resultant is</p>
+<p>\[\begin{aligned}\hat y_1 &= a_0\cdot 1 + a_1\cdot 0 + a_2\cdot(-1) + a_3\cdot 0\\ \hat y_2 &= a_0\cdot 0 + a_1\cdot 1 + a_2\cdot 0 + a_3\cdot(-1)\end{aligned}\]</p>
+<p>Each component of the estimate is a sum of activities, each multiplied by a fixed number, so the population vector is already a <em>linear decoder</em>. We call these fixed numbers <em>decoding weights</em> and write \(w_{ij}\) for the weight from neuron \(i\) to output \(j\). Here the weights are simply the coordinates of the preferred directions.</p>
+<details>
+<summary>How exact is the vector sum?</summary>
+<div>
+<p>For four cells at right angles whose tuning is a truncated cosine, the vector sum recovers the direction exactly, because the activities are then the projections of the wind onto the axes. With Gaussian tuning a small systematic error remains. For the curves used here it reaches at most <span id="gerr"></span>, and it vanishes along the preferred directions and halfway between them. A better choice of weights cannot remove it with only four cells, but a larger population can.</p>
+</div>
+</details>
+</section>
+
+<section id="poplif">
+<h2>Encoding in Populations of LIF</h2>
+<p>The arrangement of the cricket is unusually tidy. In motor cortex, many neurons are tuned to the direction in which the arm moves, and their preferred directions are scattered in all directions, with different maximal rates and different widths. The principle generalizes to this case.</p>
+<p>We take a population of LIF neurons, by default 100, that respond to the angle \(\theta\) of an arm in the plane. Each neuron \(i\) receives a random preferred direction \(\theta_i\), a random gain \(\alpha_i\) and a random background current \(\beta_i\), so its input current is</p>
+<p>\[I_i(t) = \alpha_i \cos\!\big(\theta(t) - \theta_i\big) + \beta_i\]</p>
+<figure>
+<div class="two">
+<canvas id="c5" class="drag" tabindex="0" role="img" aria-label="Arm with a draggable hand. Radial lines show the firing rate of each neuron at its preferred direction."></canvas>
+<canvas id="c5r" role="img" aria-label="Live spike raster of the population."></canvas>
+</div>
+<div class="ctl"><button id="b5" type="button">Pause</button><label class="ck" for="m5"><input type="checkbox" id="m5" checked>Move the arm automatically</label><button id="new5" type="button">Draw a new population</button></div>
+<div class="ctl"><div class="seg" role="group" aria-label="Order of neurons" id="s5"><span>Order of neurons</span><button type="button" data-v="0" aria-pressed="true">As recorded</button><button type="button" data-v="1" aria-pressed="false">By preferred direction</button></div><label for="n5">Number of neurons <output id="on5"></output><input type="range" id="n5" min="10" max="200" step="1" value="100"></label></div>
+<figcaption>Drag the hand around the shoulder. Left, every neuron is a radial line at its preferred direction, with a length proportional to its present firing rate. Right, the raster of the last two seconds.</figcaption>
+</figure>
+<p>In the order in which an experimenter would happen to record them, the neurons look like noise with some rhythm in it. Now order them by preferred direction: the same spikes form a band of activity that travels with the arm. The information was present in both cases, since ordering the rows changes no spike.</p>
+</section>
+
+<section id="basis">
+<h2>Tuning Curves as Basis Functions</h2>
+<p>The tuning curves of these neurons are random, and none of them looks like a quantity that we would want to know. Taken together, however, they work as <em>basis functions</em>: a set of simple shapes from which other functions can be assembled by scaling each one and adding them up. Sines and cosines play this role in Fourier analysis; here the role is played by whatever tuning curves the population happens to have.</p>
+<p>An angle has an inconvenient property, which is that 359° and 1° are neighbours. We therefore describe the arm by the two coordinates of the hand, \(y_1 = \cos\theta\) and \(y_2 = \sin\theta\), and ask the tuning curves to build each of them.</p>
+<figure>
+<canvas id="c6" role="img" aria-label="Three stacked plots: the tuning curves, the same curves scaled by decoding weights, and their sum compared with the target function."></canvas>
+<div class="ctl"><label for="n6">Neurons in the sum <output id="on6"></output><input type="range" id="n6" min="1" max="100" step="1" value="12"></label>
+<div class="seg" role="group" aria-label="Target function" id="s6"><span>Target</span><button type="button" data-v="0" aria-pressed="true">cos θ</button><button type="button" data-v="1" aria-pressed="false">sin θ</button><button type="button" data-v="2" aria-pressed="false">cos 3θ</button><button type="button" data-v="3" aria-pressed="false">Step</button></div></div>
+<p class="read" id="t6" aria-live="polite"></p>
+<figcaption>Top, the tuning curves \(a_i(\theta)\), tinted by preferred direction. Middle, the same curves after multiplication by their weights; negative weights turn a curve upside down. Bottom, the sum of the middle curves in blue and the target dashed.</figcaption>
+</figure>
+<p>Start with two or three neurons and add more. The same population can represent the cosine, the sine, or a function that has nothing to do with arms, and only the weights change. The word basis is used loosely here: the curves overlap and there are far more of them than strictly necessary, and this redundancy is useful, because the irregularities and the noise of individual cells average out.</p>
+</section>
+
+<section id="responses">
+<h2>Population Responses</h2>
+<p>In an experiment we have no access to tuning curves; we have spikes. To turn them into numbers, we divide time into windows and count. The count of neuron \(i\) in the window around time \(t\), divided by the window's duration, is one measurement of its firing rate, written \(a_i(t)\).</p>
+<p>The figure shows eight neurons during a single arm movement of 2.4 seconds. Select any cell of the matrix to see the spikes from which it was obtained.</p>
+<figure>
+<div class="scroll"><canvas id="c7" style="min-width:700px;cursor:pointer" role="img" aria-label="Raster of eight neurons and, aligned below it, the matrix of firing rates in twelve time windows."></canvas></div>
+<div class="ctl"><label for="i7"><span>Neuron <i>i</i></span><output id="oi7"></output><input type="range" id="i7" min="1" max="8" step="1" value="3"></label><label for="k7"><span>Time window <i>t</i></span><output id="ok7"></output><input type="range" id="k7" min="1" max="12" step="1" value="6"></label></div>
+<p class="read" id="t7" aria-live="polite"></p>
+<figcaption>Top, the arm angle and the spikes, with windows of 200 ms. Bottom, the response matrix \(A\): one row per neuron, one column per time window, entries in Hz.</figcaption>
+</figure>
+<p>The matrix \(A\) can be read in two ways. A row is the history of one neuron. A column is the state of the whole population at one moment, and this is what the decoder receives.</p>
+</section>
+
+<section id="decoding">
+<h2>Optimal Linear Decoding</h2>
+<p>We can now state the decoding problem. For each time \(t\) there is a column of firing rates \(a_i(t)\) and a known position of the arm \(y_j(t)\). We look for weights \(w_{ij}\), the same at all times, such that the weighted sum of the responses equals the arm position:</p>
+<p>\[a_1(t)\,w_{1j} + a_2(t)\,w_{2j} + \dots + a_N(t)\,w_{Nj} \;=\; \hat y_j(t) \;\approx\; y_j(t)\]</p>
+<figure>
+<div class="scroll"><canvas id="c8" style="min-width:800px;cursor:pointer" role="img" aria-label="The response matrix with two columns of decoding weights, and below it the decoded and true arm positions for each time window."></canvas></div>
+<div class="ctl"><div class="seg" role="group" aria-label="Decoding weights" id="s8"><span>Weights</span><button type="button" data-v="eq" aria-pressed="false">All equal</button><button type="button" data-v="pv" aria-pressed="false">Preferred directions</button><button type="button" data-v="opt" aria-pressed="true">Optimal</button></div></div>
+<p class="read" id="t8" aria-live="polite"></p>
+<div class="scroll" id="sum8"></div>
+<figcaption>Select a column. Each firing rate is multiplied by the weight on its own row, to the right of the matrix, and the products are added to give the decoded value below. The table writes out this sum for the selected time. The weights were fitted on a separate simulated recording of 30 seconds, so this movement is new to the decoder.</figcaption>
+</figure>
+<p>Equal weights fail, since they discard the identity of the neurons. The preferred directions are a sensible guess, and they are what the population vector uses. The <em>optimal</em> weights are the ones that make the squared difference between \(\hat y\) and \(y\), averaged over the recording, as small as possible. It is the same procedure as linear regression, with neurons as predictors.</p>
+<details>
+<summary>Derivation of the optimal weights</summary>
+<div>
+<p>The estimate of output \(j\) at time \(t\) is a weighted sum over neurons:</p>
+<p>\[\hat y_j(t) = \sum_i a_i(t)\,w_{ij}\]</p>
+<p>The error is the squared difference between the true value and the estimate, averaged over time, where \(\langle\cdot\rangle_t\) denotes the average over all time windows:</p>
+<p>\[E = \frac{1}{2}\sum_j \Big\langle \big(y_j(t) - \textstyle\sum_i a_i(t)\,w_{ij}\big)^2 \Big\rangle_t\]</p>
+<p>At the minimum, changing any single weight \(w_{kj}\) no longer changes the error, so the derivative with respect to it is zero:</p>
+<p>\[\frac{\partial E}{\partial w_{kj}} = -\Big\langle a_k(t)\,\big(y_j(t) - \textstyle\sum_i a_i(t)\,w_{ij}\big)\Big\rangle_t = 0\]</p>
+<p>In words, the remaining error must be uncorrelated with the activity of every neuron; if neuron \(k\) could still explain part of it, its weight should change. Rearranging gives one equation for each neuron \(k\):</p>
+<p>\[\sum_i \underbrace{\langle a_k\,a_i\rangle_t}_{\Gamma_{ki}}\; w_{ij} = \underbrace{\langle a_k\,y_j\rangle_t}_{\Upsilon_{kj}}\]</p>
+<p>The matrix \(\Gamma\) states how similarly two neurons respond, and \(\Upsilon\) states how each neuron's activity goes together with the arm position. In matrix form the equations read \(\Gamma W = \Upsilon\), and the solution is</p>
+<p>\[W = \Gamma^{-1}\,\Upsilon\]</p>
+<p>With \(A\) arranged as in the figure (neurons in rows, \(T\) time windows in columns) and \(Y\) holding the two arm coordinates in its rows, \(\Gamma = AA^{\top}/T\), \(\Upsilon = AY^{\top}/T\), and the decoded movement is \(\hat Y = W^{\top}A\).</p>
+<p><em>Noise.</em> If each measured rate carries independent noise of variance \(\sigma^2\), the expected error grows by \(\tfrac{1}{2}\sigma^2\sum_{ij} w_{ij}^2\), which penalizes large weights. The solution becomes</p>
+<p>\[W = (\Gamma + \sigma^2\,\mathbf{1})^{-1}\,\Upsilon\]</p>
+<p>where \(\mathbf{1}\) is the identity matrix. The added term also keeps the matrix invertible when several neurons have almost the same tuning. The figures on this page use this version, with a small \(\sigma^2\).</p>
+<p><em>Relation to the population vector.</em> When all arm angles are visited equally often and tuning curves are symmetric, row \(k\) of \(\Upsilon\) is a vector that points in the preferred direction of neuron \(k\). Decoding with \(\Upsilon\) alone is therefore a form of population vector. The factor \(\Gamma^{-1}\) corrects for the overlap between neurons, so a direction that many cells prefer is not counted too often.</p>
+<p><em>The meaning of optimal.</em> The weights are the best possible for a linear readout under the squared error. A nonlinear decoder could do better, in particular when the noise depends strongly on the firing rate.</p>
+</div>
+</details>
+<p>The whole procedure can now run on the full population. Two decoders listen to the same spikes: the population vector, whose weights are the preferred directions, and the optimal linear decoder, whose weights were fitted as described above.</p>
+<figure>
+<div class="two">
+<canvas id="c9" class="drag" tabindex="0" role="img" aria-label="Arm with a draggable hand and the arm positions estimated by the two decoders."></canvas>
+<canvas id="c9r" role="img" aria-label="Horizontal and vertical hand position over the last four seconds with both decoded estimates."></canvas>
+</div>
+<p class="ctl" style="max-width:none"><span><i class="k" style="color:#111"></i>Arm</span><span><i class="k" style="color:var(--est)"></i>Optimal linear decoder</span><span><i class="k" style="color:var(--pv)"></i>Population vector</span></p>
+<div class="ctl"><button id="b9" type="button">Pause</button><label class="ck" for="m9"><input type="checkbox" id="m9" checked>Move the arm automatically</label>
+<label for="n9">Number of neurons <output id="on9"></output><input type="range" id="n9" min="2" max="200" step="1" value="100"></label>
+<label for="w9">Counting window <output id="ow9"></output><input type="range" id="w9" min="50" max="600" step="50" value="200"></label></div>
+<div class="ctl"><div class="seg" role="group" aria-label="Preferred directions" id="s9"><span>Preferred directions</span><button type="button" data-v="0" aria-pressed="true">Uniform</button><button type="button" data-v="1" aria-pressed="false">Clustered around 90°</button></div></div>
+<p class="read" id="t9" aria-live="polite"></p>
+<canvas id="c9e" style="margin-top:22px" role="img" aria-label="Decoding error in degrees against number of neurons for both decoders."></canvas>
+<figcaption>Top, live decoding of the arm position. A longer counting window gives a steadier estimate that lags further behind, because the count describes the middle of the window. Bottom, the typical angular error (root mean square) on a simulated recording that was not used for fitting, for subsets of the population of increasing size.</figcaption>
+</figure>
+<p>Cluster the preferred directions and the population vector is pulled towards the crowded side, while the optimal decoder has learned how much each neuron should count and is hardly affected. Reduce the population to a handful of cells and both suffer, since some directions are then covered by few tuning curves or none.</p>
+<p>This is the complete path from stimulus to estimate. Each neuron encodes its input nonlinearly, through its response function and its preferred direction; the population provides a set of basis functions; and a fixed weighted sum of firing rates recovers the variable. The same sum could be computed by a downstream neuron, whose synapses would carry the decoding weights.</p>
+</section>
+
+<section id="reading" style="padding-bottom:80px">
+<h2>Further Reading</h2>
+<ul style="padding-left:1.1em;font-size:18px;max-width:43em">
+<li>Miller JP, Jacobs GA, Theunissen FE (1991). Representation of sensory information in the cricket cercal sensory system. I. Response properties of the primary interneurons. <em>Journal of Neurophysiology</em> 66:1680–1689.</li>
+<li>Theunissen FE, Miller JP (1991). Part II of the same study, on system accuracy and optimal tuning-curve widths. <em>Journal of Neurophysiology</em> 66:1690–1703.</li>
+<li>Georgopoulos AP, Schwartz AB, Kettner RE (1986). Neuronal population coding of movement direction. <em>Science</em> 233:1416–1419.</li>
+<li>Salinas E, Abbott LF (1994). <a href="https://doi.org/10.1007/BF00962720">Vector reconstruction from firing rates</a>. <em>Journal of Computational Neuroscience</em> 1:89–107. Introduces the optimal linear estimator and compares it with the vector method.</li>
+<li>Eliasmith C, Anderson CH (2003). <em>Neural Engineering</em>. MIT Press. Populations of LIF neurons with random tuning and least-squares decoders.</li>
+</ul>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+try{renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})}catch(e){}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id), PI=Math.PI, D=PI/180;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mod=(x,m)=>((x%m)+m)%m;
+const num=(x,d=0)=>{const s=Math.abs(x).toFixed(d);return (x<0&&+s!==0?'−':'')+s};
+const deg=x=>Math.round(mod(x/D,360))%360;
+const adiff=(a,b)=>mod(a-b+PI,2*PI)-PI;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const INK='#111',SOFT='#5c5c5c',LINE='#d9d9d9',EST='oklch(0.6 0.11 250)',PV='oklch(0.72 0.11 55)';
+const hue=(th,l=.73,c=.105,a=1)=>`oklch(${l} ${c} ${mod(20+th/D,360).toFixed(1)} / ${a})`; // direction -> pastel
+const font=(g,s=16,it=0)=>g.font=`${it?'italic ':''}${s}px "EB Garamond",Garamond,"Times New Roman",serif`;
+const text=(g,s,x,y,al='left',c=INK,sz=16,it=0)=>{font(g,sz,it);g.fillStyle=c;g.textAlign=al;g.textBaseline='middle';g.fillText(s,x,y)};
+const line=(g,pts,c=INK,w=1.5,dash=[])=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle=c;g.lineWidth=w;g.setLineDash(dash);g.lineJoin='round';g.stroke();g.setLineDash([])};
+const dot=(g,x,y,r,c=INK,s)=>{g.beginPath();g.arc(x,y,r,0,7);if(c){g.fillStyle=c;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=1.5;g.stroke()}};
+const arrow=(g,x0,y0,x1,y1,c,w=3,dash=[])=>{const L=Math.hypot(x1-x0,y1-y0);if(L<1)return;const u=(x1-x0)/L,v=(y1-y0)/L,h=Math.min(L,4+w*2.6);
+  line(g,[[x0,y0],[x1-u*h*.8,y1-v*h*.8]],c,w,dash);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1-u*h-v*h*.45,y1-v*h+u*h*.45);g.lineTo(x1-u*h+v*h*.45,y1-v*h-u*h*.45);g.fillStyle=c;g.fill()};
+
+/* A figure is a canvas redrawn at its own width. h is a height or a function of the width. */
+const all=[];
+function Fig(id,h,draw){const c=$(id),g=c.getContext('2d'),f={c,g,w:0,h:0,vis:true,
+  size(){const w=c.clientWidth,r=window.devicePixelRatio||1;if(!w)return;f.w=w;f.h=h?(typeof h=='function'?h(w):h):c.clientHeight;if(h)c.style.height=f.h+'px';c.width=w*r;c.height=f.h*r;f.paint()},
+  paint(){if(!f.w)return;const r=c.width/f.w;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,f.w,f.h);draw(g,f.w,f.h)}};
+  all.push(f);return f}
+const sizeObs=new ResizeObserver(es=>{for(const e of es){const f=all.find(f=>f.c===e.target);if(f&&f.c.clientWidth!==f.w)f.size()}});
+const seeObs=new IntersectionObserver(es=>{for(const e of es){const f=all.find(f=>f.c===e.target);if(f)f.vis=e.isIntersecting}},{rootMargin:'80px'});
+
+function axes(g,o){const X=v=>o.x0+(v-o.xr[0])/(o.xr[1]-o.xr[0])*(o.x1-o.x0),Y=v=>o.y1-(v-o.yr[0])/(o.yr[1]-o.yr[0])*(o.y1-o.y0);
+  line(g,[[o.x0,o.y0],[o.x0,o.y1],[o.x1,o.y1]],INK,1);
+  for(const t of o.xt||[]){const[v,s]=Array.isArray(t)?t:[t,num(t)];line(g,[[X(v),o.y1],[X(v),o.y1+5]],INK,1);text(g,s,X(v),o.y1+16,'center',INK,15)}
+  for(const t of o.yt||[]){const[v,s]=Array.isArray(t)?t:[t,num(t)];line(g,[[o.x0-5,Y(v)],[o.x0,Y(v)]],INK,1);text(g,s,o.x0-9,Y(v),'right',INK,15)}
+  if(o.xl)text(g,o.xl,(o.x0+o.x1)/2,o.y1+37,'center',INK,16,1);
+  if(o.yl)text(g,o.yl,o.x0-34,o.y0-17,'left',INK,16,1);
+  return{X,Y}}
+
+function bind(id,out,fmt,fn){const e=$(id);const u=()=>{$(out).textContent=fmt(+e.value);fn(+e.value)};e.addEventListener('input',u);$(out).textContent=fmt(+e.value);return e}
+function seg(id,fn){const b=[...$(id).querySelectorAll('button')];b.forEach(x=>x.addEventListener('click',()=>{b.forEach(y=>y.setAttribute('aria-pressed',y===x));fn(x.dataset.v)}))}
+function keys(c,fn){c.addEventListener('keydown',e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k){e.preventDefault();fn(...k)}})}
+function dragging(c,move,up){let on=false;const at=e=>{const b=c.getBoundingClientRect();move(e.clientX-b.left,e.clientY-b.top)};
+  c.addEventListener('pointerdown',e=>{on=true;try{c.setPointerCapture(e.pointerId)}catch(_){}at(e)});c.addEventListener('pointermove',e=>{if(on)at(e)});
+  for(const n of['pointerup','pointercancel'])c.addEventListener(n,()=>{if(on){on=false;up&&up()}})}
+
+/* ---------- LIF ---------- */
+// Firing rate in Hz. J is the drive in units of threshold, times in ms.
+const rate=(J,tau,tref)=>J<=1?0:1000/(tref-tau*Math.log(1-1/J));
+const drive=(f,tau,tref)=>f<1?0:1/(1-Math.exp((tref-1000/f)/tau));
+const TAU=20,TREF=4; // used for all populations
+const gtab=(()=>{const r=rng(7),a=new Float64Array(8192);for(let i=0;i<8192;i++)a[i]=Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*PI*r());return a})();
+class Group{ // n LIF neurons with slowly fluctuating input noise
+  constructor(n,seed,sd=.2){this.n=n;this.sd=sd;this.r=rng(seed);this.V=Float64Array.from({length:n},()=>this.r()*.9);this.q=new Float64Array(n);this.e=new Float64Array(n)}
+  step(J,dt,spike){const k=Math.sqrt(2*dt/20)*this.sd;let p=this.r()*8192|0;
+    for(let i=0;i<this.n;i++){this.e[i]+=-this.e[i]*dt/20+k*gtab[p++&8191];const j=J[i]+this.e[i],d=clamp(dt-this.q[i],0,dt);
+      let v=this.V[i]+(j-this.V[i])*(1-Math.exp(-d/TAU));this.q[i]=Math.max(0,this.q[i]-dt);
+      if(v>=1){const over=clamp(-TAU*Math.log(1-(v-1)/(j-1+1e-9)),0,dt)||0;v=0;this.q[i]=Math.max(0,TREF-over);spike(i)}
+      this.V[i]=Math.max(v,-1)}}}
+
+/* Populations: random preferred direction, maximal rate and onset, converted to gain and background current */
+function makePop(n,seed,clustered,even){const r=rng(seed),g=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*PI*r()),P=[];
+  for(let i=0;i<n;i++){let a=r()*2*PI;const b=r(),c=g();if(clustered&&b<.75)a=mod(90*D+c*38*D,2*PI);if(even)a=mod((i+.8*(b-.5))*2*PI/n,2*PI);
+    const m=60+80*r(),o=even?-.5+.5*r():-.5+1.2*r(),Jm=drive(m,TAU,TREF),al=(Jm-1)/(1-o);P.push({a,al,b:1-al*o,m})}
+  return P}
+const GQ=(()=>{const z=Array.from({length:25},(_,i)=>(i-12)/5),w=z.map(v=>Math.exp(-v*v/2)),s=w.reduce((a,b)=>a+b);return z.map((v,i)=>[v,w[i]/s])})(); // average over the input noise
+const tune=(p,th)=>{const J=p.al*Math.cos(th-p.a)+p.b;let s=0;for(const[z,w]of GQ)s+=w*rate(J+.2*z,TAU,TREF);return s};
+
+/* Simulated recording: cumulative spike counts every 10 ms */
+function record(P,th,ms,seed){const n=P.length,G=new Group(n,seed),J=new Float64Array(n),K=ms/10|0,C=P.map(()=>new Uint16Array(K+1)),now=new Uint16Array(n);
+  for(let k=0;k<K;k++){const a=th((k+.5)/100);for(let i=0;i<n;i++)J[i]=P[i].al*Math.cos(a-P[i].a)+P[i].b;
+    for(let s=0;s<10;s++)G.step(J,1,i=>now[i]++);for(let i=0;i<n;i++)C[i][k+1]=now[i]}
+  return{C,K,th}}
+// Rates in Hz in windows of W ms, every `every` ms; targets are taken at the middle of each window
+function sample(R,W,every,from=0){const w=W/10,e=every/10,A=R.C.map(()=>[]),Th=[];
+  for(let k=from/10+w;k<=R.K;k+=e){R.C.forEach((c,i)=>A[i].push((c[k]-c[k-w])*1000/W));Th.push(R.th((k-w/2)/100))}return{A,Th}}
+
+/* Least squares: (Gamma + s I) W = Upsilon, solved by Cholesky */
+function gram(A,Ys){const n=A.length,T=A[0].length,G=A.map(()=>new Float64Array(n)),U=Ys.map(()=>new Float64Array(n));
+  for(let i=0;i<n;i++){const a=A[i];for(let j=0;j<=i;j++){const b=A[j];let s=0;for(let t=0;t<T;t++)s+=a[t]*b[t];G[i][j]=G[j][i]=s/T}
+    Ys.forEach((y,q)=>{let s=0;for(let t=0;t<T;t++)s+=a[t]*y[t];U[q][i]=s/T})}return{G,U}}
+function solve({G,U},ix,lam=2e-3){const n=ix.length;let tr=0;for(const i of ix)tr+=G[i][i];const s=lam*tr/n+1e-9,L=ix.map(()=>new Float64Array(n));
+  for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let v=G[ix[i]][ix[j]]+(i===j?s:0);for(let k=0;k<j;k++)v-=L[i][k]*L[j][k];L[i][j]=i===j?Math.sqrt(Math.max(v,1e-12)):v/L[j][j]}
+  return U.map(u=>{const x=new Float64Array(n);for(let i=0;i<n;i++){let v=u[ix[i]];for(let k=0;k<i;k++)v-=L[i][k]*x[k];x[i]=v/L[i][i]}
+    for(let i=n-1;i>=0;i--){let v=x[i];for(let k=i+1;k<n;k++)v-=L[k][i]*x[k];x[i]=v/L[i][i]}return x})}
+const range=n=>Array.from({length:n},(_,i)=>i);
+
+/* ---------- Response Function ---------- */
+const P0={tau:20,R:10,vth:-55,tref:5}, REST=-70;
+const fI=(I,p=P0)=>rate(I*p.R/(p.vth-REST),p.tau,p.tref), fInv=(f,p=P0)=>drive(f,p.tau,p.tref)*(p.vth-REST)/p.R;
+const curve=(f,a,b,n=300)=>range(n+1).map(i=>{const x=a+(b-a)*i/n;return[x,f(x)]});
+const fcurve=(p,a,b)=>[[a,0],...range(301).map(i=>{const x=a+1e-9+(b-a)*(i/300)**4;return[x,fI(x,p)]})]; // dense near threshold, where the onset is steep
+let I0=4;const p0={...P0}; // the first figure has its own refractory period
+const ax0=(w,h,b)=>({x0:50,x1:w-16,y0:34,y1:h-b,xr:[0,15],yr:[0,220],xt:[0,3,6,9,12,15],yt:[0,50,100,150,200],xl:'input current I (nA)',yl:'firing rate f (Hz)'});
+const f0=Fig('c0',w=>w<600?400:450,(g,w,h)=>{const o=ax0(w,h,128),ym=Math.max(220,fI(15,p0)*1.12);o.yr=[0,ym];if(ym>260)o.yt=[0,100,200,300,400,500].filter(v=>v<=ym); // the axis grows when the curve would leave the plot
+  // The curve counts as roughly linear until the refractory period takes up a fixed share of the interspike interval
+  const tr=p0.tref,X0=v=>o.x0+v/15*(o.x1-o.x0),end=tr?Math.min(15,drive(750/tr,P0.tau,0)*1.5):15,top=tr?1000/tr:Infinity;
+  g.fillStyle='#f3f6f1';g.fillRect(X0(1.65),o.y0,X0(end)-X0(1.65),o.y1-o.y0);
+  const{X,Y}=axes(g,o),small=w<600;
+  if(!small)text(g,'silent',X(.75),o.y0+12,'center',SOFT,17,1);text(g,small?'linear':'roughly linear',X((1.65+end)/2),o.y0+12,'center',SOFT,small?15:17,1);
+  if(end<9)text(g,'saturating',X(11.5),Y(fI(11.5,p0))+24,'center',SOFT,17,1);
+  if(top<=ym*.94){line(g,[[X(0),Y(top)],[X(15),Y(top)]],'#999',1,[2,4]);text(g,`ceiling, 1 / ${num(tr,tr%1?1:0)} ms = ${num(top)} Hz`,X(15),Y(top)-11,'right',SOFT,15,1)}
+  else text(g,tr?`ceiling at ${num(top)} Hz, above the plot`:'no ceiling',X(15),o.y0-17,'right',SOFT,15,1);
+  g.save();g.beginPath();g.rect(o.x0,o.y0+22,o.x1,o.y1);g.clip();if(tr)line(g,fcurve({...P0,tref:0},1.5,15).map(p=>[X(p[0]),Y(p[1])]),'#999',1.3,[6,5]);
+  line(g,[[X(0),Y(0)],...fcurve(p0,1.5,15).map(p=>[X(p[0]),Y(p[1])])],INK,2.2);g.restore();
+  const f=fI(I0,p0),yf=Y(f);line(g,[[X(I0),o.y1],[X(I0),yf],[o.x0,yf]],EST,1.2);dot(g,X(I0),yf,8,'#fff',EST);dot(g,X(I0),yf,4,EST);
+  text(g,num(f)+' Hz',X(I0)+(I0>12?-12:14),yf+(I0>12?44:17),I0>12?'right':'left',INK,17);
+  const y=h-34,k=(o.x1-o.x0)/500;line(g,[[o.x0,y],[o.x1,y]],LINE,1);text(g,f?'spike train, 500 ms':'spike train, 500 ms (no spikes)',o.x0,y+22,'left',SOFT,15,1);
+  if(f)for(let t=1000/f-tr;t<500;t+=1000/f){const x=o.x0+t*k;g.fillStyle='oklch(0.91 0.045 55)';g.fillRect(x,y-14,Math.min(tr*k,o.x1-x),22);line(g,[[x,y-14],[x,y+8]],INK,1.4)}});
+const r0=bind('r0','o0',v=>num(v,1)+' nA',v=>{I0=v;f0.paint()});
+bind('t0','ot0',v=>num(v,1)+' ms',v=>{p0.tref=v;f0.paint()});
+const slideCurve=(f,el)=>{dragging(f.c,x=>{el.value=clamp((x-50)/(f.w-66)*15,0,15);el.dispatchEvent(new Event('input'))});keys(f.c,(a,b)=>{el.value=+el.value+(a||b)*.2;el.dispatchEvent(new Event('input'))})};
+slideCurve(f0,r0);
+
+/* ---------- LIF ---------- */
+let I1=2.6;const p1={...P0};
+const f1=Fig('c1',360,(g,w,h)=>{const{X,Y}=axes(g,{x0:50,x1:w-10,y0:34,y1:h-52,xr:[0,300],yr:[-100,25],xt:[0,100,200,300],yt:[-70,0],xl:'time (ms)',yl:'membrane voltage V (mV)'});
+  line(g,[[X(0),Y(p1.vth)],[X(300),Y(p1.vth)]],'#888',1,[2,4]);text(g,'threshold',X(3),Y(p1.vth)-11,'left',SOFT,15,1);
+  const V=[[X(0),Y(REST)]],sp=[];let v=0,q=0,th=p1.vth-REST;const dt=.1;
+  for(let t=0;t<=300;t+=dt){const I=t>=40?I1:0;if(q>0)q-=dt;else v+=(I*p1.R-v)*dt/p1.tau;if(v>=th){V.push([X(t),Y(p1.vth)]);sp.push(t);v=0;q=p1.tref;V.push([X(t),Y(REST)])}V.push([X(t),Y(REST+v)])}
+  line(g,V,INK,1.7);for(const t of sp)line(g,[[X(t),Y(REST)],[X(t),Y(20)]],INK,1.7);
+  line(g,[[X(0),o1y(h)],[X(40),o1y(h)],[X(40),o1y(h)-I1/15*26],[X(300),o1y(h)-I1/15*26]],EST,1.6);
+  text(g,'current',X(3),o1y(h)-13,'left',SOFT,15,1)});
+function o1y(h){return h-58}
+const f1b=Fig('c1b',360,(g,w,h)=>{const{X,Y}=axes(g,{...ax0(w,h,52),x1:w-10,xt:[0,5,10,15]});
+  g.save();g.beginPath();g.rect(50,30,w,h-82);g.clip();
+  const c0=(P0.vth-REST)/P0.R,c=(p1.vth-REST)/p1.R;
+  if(JSON.stringify(p1)!==JSON.stringify(P0))line(g,[[X(0),Y(0)],...fcurve(P0,c0,15).map(p=>[X(p[0]),Y(p[1])])],'#c4c4c4',1.5);
+  if(p1.tref>=4.6)line(g,[[X(0),Y(1000/p1.tref)],[X(15),Y(1000/p1.tref)]],'#999',1,[2,4]);
+  line(g,[[X(0),Y(0)],...(c<15?fcurve(p1,c,15).map(p=>[X(p[0]),Y(p[1])]):[[X(15),Y(0)]])],INK,2.2);
+  const f=fI(I1,p1);dot(g,X(I1),Y(f),8,'#fff',EST);dot(g,X(I1),Y(f),4,EST);g.restore()});
+const say1=()=>{const f=fI(I1,p1),m=(p1.vth-REST)/p1.R;$('t1').textContent=f?`The neuron fires at ${num(f)} Hz, one spike every ${num(1000/f)} ms.`:`The voltage settles at ${num(REST+I1*p1.R)} mV, below threshold: no spikes.`};
+const up1=()=>{f1.paint();f1b.paint();say1()};
+bind('r1','o1',v=>num(v,1)+' nA',v=>{I1=v;up1()});
+const lp=[['pt','opt','tau',v=>num(v)+' ms'],['pr','opr','R',v=>num(v,1)+' MΩ'],['pv','opv','vth',v=>num(v)+' mV'],['pf','opf','tref',v=>num(v,1)+' ms']];
+for(const[a,b,k,f]of lp)bind(a,b,f,v=>{p1[k]=v;up1()});
+$('preset').onclick=()=>{for(const[a,,k]of lp){$(a).value=P0[k];$(a).dispatchEvent(new Event('input'))}};
+
+/* ---------- Encoding ---------- */
+let I2=3.6;
+const f2=Fig('c2',w=>w<600?380:430,(g,w,h)=>{const o=ax0(w,h,54),X=v=>o.x0+v/15*(o.x1-o.x0),Y=v=>o.y1-v/220*(o.y1-o.y0),f=fI(I2);
+  const[lo,hi]=band(f),cy=f?[f-5,f+5]:[0,0];
+  g.fillStyle='oklch(0.94 0.025 250)';g.fillRect(X(lo),f?Y(fI(hi)):o.y0,X(hi)-X(lo),o.y1-(f?Y(fI(hi)):o.y0));
+  if(f)g.fillRect(o.x0,Y(cy[1]),X(hi)-o.x0,Y(cy[0])-Y(cy[1]));
+  axes(g,o);line(g,[[X(0),Y(0)],...fcurve(P0,1.5,15).map(p=>[X(p[0]),Y(p[1])])],INK,2.2);
+  if(f){arrow(g,X(I2),o.y1,X(I2),Y(f)+3,INK,1.4);arrow(g,X(I2)-3,Y(f),o.x0+2,Y(f),INK,1.4);text(g,num(f)+' Hz',o.x0+10,Y(f)-19,'left',INK,17)}
+  dot(g,X(I2),Y(f),5,INK);
+  line(g,[[X(lo),o.y1],[X(hi),o.y1]],EST,5);text(g,f?'inputs compatible with this rate':'all of these inputs give 0 Hz',f?(hi>8?X(lo)-9:X(hi)+9):o.x0+8,f?o.y1-14:o.y0+14,f&&hi>8?'right':'left',SOFT,15,1)});
+function band(f){return f?[f-5>0?fInv(f-5):1.5,Math.min(15,fInv(f+5))]:[0,1.5]}
+const say2=()=>{const f=fI(I2),[a,b]=band(f);$('t2').textContent=f?`${num(I2,1)} nA is encoded as ${num(f)} Hz. Read backwards, this rate indicates an input between ${num(a,1)} and ${b>=15?'more than 15':num(b,1)} nA.`:`${num(I2,1)} nA is below threshold. The silence only tells us that the input lies somewhere between 0 and 1.5 nA.`};
+const r2=bind('r2','o2',v=>num(v,1)+' nA',v=>{I2=v;f2.paint();say2()});slideCurve(f2,r2);
+
+/* ---------- live figures share one clock ---------- */
+const live=[],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function Live(btn,figs,step,paint){const L={t:0,on:!calm,figs,step,paint,set(v){L.on=v;$(btn).textContent=v?'Pause':'Run'}};$(btn).onclick=()=>L.set(!L.on);L.set(L.on);live.push(L);return L}
+let last=0;
+function tick(now){const dt=Math.min(50,now-last);last=now;for(const L of live)if(L.figs.some(f=>f.vis)){if(L.on){const n=Math.round(dt);for(let i=0;i<n;i++){L.t++;L.step(1,L.t)}}if(L.on||L.dirty){L.dirty=false;L.paint()}}requestAnimationFrame(tick)}
+class Spikes{constructor(keep){this.keep=keep;this.t=[];this.i=[]}add(t,i){this.t.push(t);this.i.push(i);if(this.t.length>40000){const k=this.t.findIndex(x=>x>t-this.keep);this.t.splice(0,k);this.i.splice(0,k)}}
+  rates(now,W,n){const r=new Float64Array(n);for(let k=this.t.length-1;k>=0&&this.t[k]>now-W;k--)if(this.i[k]<n)r[this.i[k]]+=1000/W;return r}}
+function raster(g,S,now,span,X0,X1,y,hgt,col){const by={};for(let k=S.t.length-1;k>=0&&S.t[k]>now-span;k--){const yy=y(S.i[k]);if(yy==null)continue;(by[col(S.i[k])]??=[]).push(X1-(now-S.t[k])/span*(X1-X0),yy)}
+  g.lineWidth=1.4;for(const c in by){g.strokeStyle=c;g.beginPath();const a=by[c];for(let k=0;k<a.length;k+=2){g.moveTo(a[k],a[k+1]-hgt/2);g.lineTo(a[k],a[k+1]+hgt/2)}g.stroke()}}
+
+/* ---------- cricket ---------- */
+const CD=[0,90,180,270].map(x=>x*D),SIG=50*D,bell=(th,c)=>Math.exp(-(adiff(th,c)**2)/(2*SIG*SIG)),CMAX=120;
+const ccol=(i,l=.73,c=.11)=>hue(CD[i],l,c);
+const windJ=(x,y,J)=>{const s=Math.min(1,Math.hypot(x,y)),th=Math.atan2(y,x);for(let i=0;i<4;i++)J[i]=drive(CMAX*s*bell(th,CD[i]),TAU,TREF);return J};
+function cricket(g,x,y,s){g.save();g.translate(x,y);g.scale(s,-s);g.strokeStyle='#d4d4d0';g.fillStyle='#ecece8';g.lineCap='round';g.lineJoin='round';const st=(w,...p)=>{g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()};
+  for(const m of[1,-1]){st(.035,-.02,.1*m,-.2,.36*m);st(.018,-.2,.36*m,-.58,.2*m,-.66,.24*m);st(.018,.14,.1*m,.24,.28*m,.18,.4*m);st(.018,.24,.09*m,.4,.22*m,.44,.36*m);
+    g.lineWidth=.011;g.beginPath();g.moveTo(.42,.04*m);g.quadraticCurveTo(.66,.06*m,.8,.22*m);g.stroke();
+    g.lineWidth=.016;g.beginPath();g.moveTo(-.38,.05*m);g.quadraticCurveTo(-.58,.08*m,-.74,.2*m);g.stroke();
+    g.lineWidth=.006;for(let k=1;k<8;k++){const u=k/8,px=-.38-.36*u,py=(.05+.15*u*u+.01*u)*m;g.beginPath();g.moveTo(px+.03,py+.06*m);g.lineTo(px,py);g.lineTo(px-.02,py-.055*m);g.stroke()}}
+  for(const[a,b,c]of[[-.14,.27,.12],[.2,.13,.125],[.36,.09,.095]]){g.beginPath();g.ellipse(a,0,b,c,0,0,7);g.fill();g.lineWidth=.008;g.stroke()}
+  g.restore()}
+function plane(g,w,h,R){const cx=w/2,cy=h/2;line(g,[[cx-R*1.02,cy],[cx+R*1.02,cy]],LINE,1);line(g,[[cx,cy-R*1.02],[cx,cy+R*1.02]],LINE,1);g.beginPath();g.arc(cx,cy,R,0,7);g.strokeStyle=LINE;g.lineWidth=1;g.stroke();return[cx,cy]}
+function cells(g,cx,cy,R,r){CD.forEach((a,i)=>{const x=cx+Math.cos(a)*(R+24),y=cy-Math.sin(a)*(R+24);dot(g,x,y,21,'#fff');g.globalAlpha=clamp(r[i]/CMAX,0,1);dot(g,x,y,21,ccol(i,.8,.1));g.globalAlpha=1;dot(g,x,y,21,null,ccol(i,.66));text(g,'C'+i,x,y+1,'center',INK,17);
+  const a2=['0°','90°','180°','270°'][i];text(g,a2,x+(i%2?29:0),y+(i%2?0:34),i%2?'left':'center',SOFT,15)})}
+const sq=w=>Math.min(w,430);
+const W3={x:0,y:0,vx:0,vy:0,held:false,gust:0,gx:0,gy:0},J4=new Float64Array(4),G3=new Group(4,3,.06),S3=new Spikes(3000);
+const f3=Fig('c3',sq,(g,w,h)=>{const R=h/2-52,[cx,cy]=plane(g,w,h,R);cricket(g,cx,cy,R*.62);cells(g,cx,cy,R,S3.rates(L3.t,150,4));
+  const X=cx+W3.x*R,Y=cy-W3.y*R,L=Math.hypot(X-cx,Y-cy);
+  if(L>3){const n=14,ux=(X-cx)/L,uy=(Y-cy)/L,p=[[cx,cy]];for(let i=1;i<n;i++){const s=(i%2?1:-1)*6;p.push([cx+(X-cx)*i/n-uy*s,cy+(Y-cy)*i/n+ux*s])}p.push([X,Y]);line(g,p,'#888',1.1)}
+  dot(g,cx,cy,2.5,INK);dot(g,X,Y,12,INK)});
+const f3r=Fig('c3r',180,(g,w,h)=>{const x0=40,rh=34;for(let i=0;i<4;i++){const y=22+i*rh;line(g,[[x0,y+13],[w-6,y+13]],LINE,1);text(g,'C'+i,x0-10,y,'right',INK,17)}
+  raster(g,S3,L3.t,2000,x0,w-6,i=>22+i*rh,22,i=>ccol(i,.62,.12));text(g,'2 s ago',x0,h-12,'left',SOFT,15,1);text(g,'now',w-6,h-12,'right',SOFT,15,1)});
+const f3t=Fig('c3t',250,(g,w,h)=>{const{X,Y}=axes(g,{x0:40,x1:w-18,y0:34,y1:h-50,xr:[0,360],yr:[0,130],xt:[0,90,180,270,360].map(v=>[v,v+'°']),yt:[0,60,120],xl:'wind direction',yl:'firing rate (Hz)'});
+  CD.forEach((a,i)=>{line(g,curve(d=>CMAX*bell(d*D,a),0,360,180).map(p=>[X(p[0]),Y(p[1])]),ccol(i),2.4);if(i)text(g,'C'+i,X(i*90),Y(129)-1,'center',INK,15);else{text(g,'C0',X(0)+16,Y(129)-1,'center',INK,15);text(g,'C0',X(360)-12,Y(129)-1,'center',INK,15)}});
+  const s=Math.hypot(W3.x,W3.y);if(s>.06){const th=mod(Math.atan2(W3.y,W3.x),2*PI);line(g,[[X(th/D),Y(0)],[X(th/D),Y(120)]],INK,1);CD.forEach((a,i)=>dot(g,X(th/D),Y(CMAX*Math.min(1,s)*bell(th,a)),5.5,ccol(i,.8),INK))}});
+const L3=Live('b3',[f3,f3r,f3t],(dt,t)=>{const q=W3,h=dt/1000;
+  if(!q.held){let ax=0,ay=0;if($('g3').checked){if(t>q.gust){const a=(q.k=(q.k||0)+1)*137.5*D*.77;q.gx=Math.cos(a)*.85;q.gy=Math.sin(a)*.85;q.gust=t+2600}if(t<q.gust-1300){ax=q.gx*81;ay=q.gy*81}}
+    if(!$('h3').checked||ax){q.vx+=(ax-81*q.x-8*q.vx)*h;q.vy+=(ay-81*q.y-8*q.vy)*h;q.x+=q.vx*h;q.y+=q.vy*h}else q.vx=q.vy=0}
+  G3.step(windJ(q.x,q.y,J4),dt,i=>S3.add(t,i))},()=>{f3.paint();f3r.paint();f3t.paint();const s=Math.hypot(W3.x,W3.y);say('t3',s>.06?`Wind towards ${deg(Math.atan2(W3.y,W3.x))}°, speed ${num(Math.min(1,s)*100)}% of maximum.`:'No wind.')});
+const saidAt={};function say(id,s){const n=performance.now();if(!saidAt[id]||n-saidAt[id]>120||calm){saidAt[id]=n;$(id).textContent=s}}
+const toDisc=(f,m)=>(x,y)=>{const R=f.h/2-52;let a=(x-f.w/2)/R,b=-(y-f.h/2)/R;const s=Math.hypot(a,b);if(s>1){a/=s;b/=s}m(a,b)};
+dragging(f3.c,toDisc(f3,(a,b)=>{$('g3').checked=false;Object.assign(W3,{x:a,y:b,vx:0,vy:0,held:true});L3.on||L3.set(true)}),()=>W3.held=false);
+$('g3').onchange=()=>{W3.gust=0;L3.on||L3.set(true)};
+keys(f3.c,(a,b)=>{$('g3').checked=false;W3.vx+=a*5;W3.vy+=b*5;L3.on||L3.set(true)});
+
+/* ---------- population vector ---------- */
+const W4={x:.68,y:.5},G4=new Group(4,11,.06),S4=new Spikes(1500);let win4=300;
+const f4=Fig('c4',sq,(g,w,h)=>{const R=h/2-52,[cx,cy]=plane(g,w,h,R),r=S4.rates(L4.t,win4,4);cells(g,cx,cy,R,r);
+  CD.forEach((a,i)=>arrow(g,cx,cy,cx+Math.cos(a)*r[i]/CMAX*R,cy-Math.sin(a)*r[i]/CMAX*R,ccol(i,.7,.12),5));
+  line(g,[[cx,cy],[cx+W4.x*R,cy-W4.y*R]],INK,1.2,[4,4]);dot(g,cx+W4.x*R,cy-W4.y*R,12,INK)});
+const f4b=Fig('c4b',sq,(g,w,h)=>{const R=h/2-52,[cx,cy]=plane(g,w,h,R),r=S4.rates(L4.t,win4,4);let x=cx,y=cy;const s=Math.hypot(W4.x,W4.y)||1;
+  line(g,[[cx,cy],[cx+W4.x/s*R*1.12,cy-W4.y/s*R*1.12]],INK,1.2,[4,4]);
+  const seq=[0,1,2,3].filter(i=>r[i]>0).sort((a,b)=>r[b]-r[a]);for(const i of seq){const a=CD[i],u=x+Math.cos(a)*r[i]/CMAX*R,v=y-Math.sin(a)*r[i]/CMAX*R;arrow(g,x,y,u,v,ccol(i,.7,.12),5);if(r[i]>15)text(g,'C'+i,(x+u)/2+(i%2?12:0),(y+v)/2+(i%2?0:15),i%2?'left':'center',SOFT,15);x=u;y=v}
+  arrow(g,cx,cy,x,y,EST,4);dot(g,cx,cy,3,INK)});
+const L4=Live('b4',[f4,f4b],(dt,t)=>G4.step(windJ(W4.x,W4.y,J4),dt,i=>S4.add(t,i)),()=>{f4.paint();f4b.paint();const r=S4.rates(L4.t,win4,4),vx=r[0]-r[2],vy=r[1]-r[3],t=Math.atan2(W4.y,W4.x);
+  say('t4',Math.hypot(vx,vy)<1?'Too few spikes in the window to decode a direction.':`Rates: ${[...r].map((v,i)=>`C${i} ${num(v)}`).join(', ')} Hz. True direction ${deg(t)}°, decoded ${deg(Math.atan2(vy,vx))}°.`)});
+dragging(f4.c,toDisc(f4,(a,b)=>{W4.x=a;W4.y=b;L4.on||L4.set(true)}));
+keys(f4.c,(a,b)=>{const x=W4.x+a*.06,y=W4.y+b*.06,s=Math.max(1,Math.hypot(x,y));W4.x=x/s;W4.y=y/s;L4.on||L4.set(true)});
+bind('w4','ow4',v=>num(v)+' ms',v=>{win4=v;L4.dirty=true});
+{let m=0;for(let d=0;d<360;d+=.5){const r=CD.map(c=>bell(d*D,c));m=Math.max(m,Math.abs(adiff(Math.atan2(r[1]-r[3],r[0]-r[2]),d*D)))}$('gerr').textContent=num(m/D,1)+'°'}
+
+/* ---------- arm population (shared by the later figures) ---------- */
+let seed=21,clustered=false,POP=makePop(200,seed,false),REC=null,N5=100,N9=100,win9=200,order=[],rankOf=[];
+const wander=t=>.9*Math.sin(.37*t+.4)+.75*Math.sin(.83*t+1); // angular speed, rad/s
+const trainTh=t=>2*PI*t/10+1.1*Math.sin(.9*t), testTh=t=>1-2*PI*t/8+1.1*Math.sin(1.3*t);
+function reorder(){order=range(200).sort((a,b)=>POP[a].a-POP[b].a);}
+reorder();
+function limb(g,cx,cy,R,th,c='#e8e4df'){const hx=cx+Math.cos(th)*R,hy=cy-Math.sin(th)*R,ex=cx+Math.cos(th-.32)*R*.52,ey=cy-Math.sin(th-.32)*R*.52;g.lineCap='round';
+  for(const[w,k]of[[25,'#bdb7b0'],[22.5,c]]){g.strokeStyle=k;g.lineJoin='round';g.lineWidth=w;g.beginPath();g.moveTo(cx,cy);g.lineTo(ex,ey);g.stroke();g.lineWidth=w-6;g.beginPath();g.moveTo(ex,ey);g.lineTo(hx,hy);g.stroke()}
+  g.lineCap='butt';dot(g,cx,cy,4,INK);dot(g,hx,hy,12,INK);return[hx,hy]}
+function Arm(sd){const A={th:.7,G:new Group(200,sd),J:new Float64Array(200),S:new Spikes(4500),T:[],step(dt,t,auto,n){if(auto)A.th+=wander(t/1000)*dt/1000;for(let i=0;i<200;i++)A.J[i]=i<n?POP[i].al*Math.cos(A.th-POP[i].a)+POP[i].b:0;A.G.step(A.J,dt,i=>{if(i<n)A.S.add(t,i)})}};return A}
+const A5=Arm(5);let sorted=0;
+const toAngle=(f,fn)=>(x,y)=>fn(Math.atan2(-(y-f.h/2),x-f.w/2));
+const f5=Fig('c5',sq,(g,w,h)=>{const R=h/2-62,[cx,cy]=[w/2,h/2],r=A5.S.rates(L5.t,200,N5);g.beginPath();g.arc(cx,cy,R,0,7);g.strokeStyle=LINE;g.lineWidth=1;g.stroke();
+  for(let i=0;i<N5;i++){const a=POP[i].a,k=R+6,e=k+3+r[i]/140*46;line(g,[[cx+Math.cos(a)*k,cy-Math.sin(a)*k],[cx+Math.cos(a)*e,cy-Math.sin(a)*e]],hue(a),2.2)}
+  limb(g,cx,cy,R*.94,A5.th);text(g,'θ = '+deg(A5.th)+'°',cx,cy+(Math.sin(A5.th)>0?34:-34),'center',INK,18)});
+const f5r=Fig('c5r',sq,(g,w,h)=>{const x0=sorted?64:30,y0=8,y1=h-28,st=(y1-y0)/N5;line(g,[[x0,y0],[x0,y1],[w-4,y1]],INK,1);
+  const pos=new Float64Array(200);if(sorted){order.filter(i=>i<N5).forEach((i,k)=>pos[i]=k);}else for(let i=0;i<N5;i++)pos[i]=i;
+  raster(g,A5.S,L5.t,2000,x0,w-4,i=>i<N5?y1-(pos[i]+.5)*st:null,Math.max(2,st*.8),sorted?i=>hue(Math.round(POP[i].a/(15*D))*15*D,.62,.11):()=>INK);
+  g.save();g.translate(10,(y0+y1)/2);g.rotate(-PI/2);text(g,sorted?'neurons, by preferred direction':'neurons, as recorded',0,0,'center',INK,16,1);g.restore();
+  if(sorted)for(const d of[0,90,180,270,360]){const k=range(N5).filter(i=>POP[i].a<d*D).length;text(g,d+'°',x0-6,clamp(y1-k*st,y0+6,y1-4),'right',INK,15)}
+  text(g,'2 s ago',x0,h-11,'left',SOFT,15,1);text(g,'now',w-4,h-11,'right',SOFT,15,1)});
+const L5=Live('b5',[f5,f5r],(dt,t)=>A5.step(dt,t,$('m5').checked,N5),()=>{f5.paint();f5r.paint()});
+dragging(f5.c,toAngle(f5,a=>{$('m5').checked=false;A5.th=a;L5.on||L5.set(true)}));keys(f5.c,(a,b)=>{$('m5').checked=false;A5.th+=(b||-a)*5*D;L5.on||L5.set(true)});
+$('m5').onchange=()=>L5.on||L5.set(true);
+seg('s5',v=>{sorted=+v;L5.dirty=true});bind('n5','on5',v=>num(v),v=>{N5=v;L5.dirty=true});
+$('new5').onclick=()=>{seed+=13;newPop()};
+function newPop(){POP=makePop(200,seed,clustered);reorder();REC=null;A5.S=new Spikes(4500);A9.S=new Spikes(4500);f6.paint();refit();L5.dirty=L9.dirty=true}
+
+/* ---------- basis functions ---------- */
+let N6=12,tgt=0;const TG=[Math.cos,Math.sin,x=>Math.cos(3*x),x=>mod(x,2*PI)<PI?1:-1],TN=['cos θ','sin θ','cos 3θ','the step'];
+const f6=Fig('c6',w=>w<600?600:640,(g,w,h)=>{const n=180,th=range(n).map(i=>i*2*D),A=range(N6).map(i=>th.map(t=>tune(POP[i],t))),Y=th.map(TG[tgt]);
+  const[W]=solve(gram(A,[Y]),range(N6),3e-4);const B=A.map((a,i)=>a.map(v=>v*W[i])),S=th.map((_,t)=>B.reduce((s,b)=>s+b[t],0));
+  const H=(h-60)/3,ax=(k,o)=>axes(g,{x0:54,x1:w-18,y0:26+k*H,y1:k*H+H-14,xr:[0,360],...o}),xt=[0,90,180,270,360].map(v=>[v,k2(v)]);function k2(v){return v+'°'}
+  let a=ax(0,{yr:[0,150],yt:[0,50,100,150],yl:'tuning curves, rate (Hz)'});const close=r=>[...r,r[0]],P=(r,a)=>close(r).map((v,i)=>[a.X(i*2),a.Y(v)]),lw=N6>40?1.1:1.8;
+  A.forEach((r,i)=>line(g,P(r,a),hue(POP[i].a),lw));
+  const m=Math.max(.2,...B.flat().map(Math.abs))*1.08,mt=m>.5?num(m*.7,1):num(m*.7,2),mv=+mt;a=ax(1,{yr:[-m,m],yt:[[-mv,'−'+mt],0,[mv,mt]],yl:'tuning curves × weights'});line(g,[[a.X(0),a.Y(0)],[a.X(360),a.Y(0)]],LINE,1);
+  B.forEach((r,i)=>line(g,P(r,a),hue(POP[i].a),lw));
+  a=ax(2,{yr:[-1.4,1.4],yt:[-1,0,1],xt,yl:'sum and target',xl:'arm angle θ'});line(g,[[a.X(0),a.Y(0)],[a.X(360),a.Y(0)]],LINE,1);
+  g.save();g.beginPath();g.rect(54,2*H+20,w,H-30);g.clip();line(g,P(S,a),EST,3);line(g,P(Y,a),INK,1.3,[5,4]);g.restore();
+  const e=Math.sqrt(S.reduce((s,v,i)=>s+(v-Y[i])**2,0)/n);$('t6').textContent=`With ${N6} ${N6>1?'neurons':'neuron'}, the sum deviates from ${TN[tgt]} by ${num(e,e<.095?3:2)} on average (root mean square; the target ranges from −1 to 1).`});
+bind('n6','on6',v=>num(v),v=>{N6=v;f6.paint()});seg('s6',v=>{tgt=+v;f6.paint()});
+
+/* ---------- response matrix ---------- */
+const E=(()=>{const P=makePop(8,4,false,true),tr=sample(record(P,trainTh,30200,61),200,50,200),Y=[tr.Th.map(Math.cos),tr.Th.map(Math.sin)],W=solve(gram(tr.A,Y),range(8),5e-3);
+  const mv=t=>{const u=clamp((t-.2)/2.4,0,1);return(25+255*(u*u*(3-2*u)))*D};
+  const n=8,G=new Group(n,8),J=new Float64Array(n),sp=[];for(let t=0;t<2600;t++){const a=mv(t/1000);P.forEach((p,i)=>J[i]=p.al*Math.cos(a-p.a)+p.b);G.step(J,1,i=>{if(t>=200)sp.push([i,t-200])})}
+  const C=P.map(()=>new Array(12).fill(0));for(const[i,t]of sp)C[i][Math.floor(t/200)]++;const A=C.map(r=>r.map(c=>c*5)),th=range(12).map(k=>mv(.2+(k+.5)*.2));
+  const pu=P.map(p=>[Math.cos(p.a),Math.sin(p.a)]);let a=0,b=0;tr.Th.forEach((q,t)=>{const v=[0,1].map(j=>P.reduce((s,_,i)=>s+tr.A[i][t]*pu[i][j],0));a+=v[0]*Math.cos(q)+v[1]*Math.sin(q);b+=v[0]**2+v[1]**2});const k=a/b;
+  const s1=tr.Th.map((_,t)=>tr.A.reduce((s,r)=>s+r[t],0)),eq=Y.map(y=>s1.reduce((s,v,t)=>s+v*y[t],0)/s1.reduce((s,v)=>s+v*v,0));
+  return{P,sp,C,A,th,mv,W:{opt:range(8).map(i=>[W[0][i],W[1][i]]),pv:pu.map(u=>u.map(v=>v*k)),eq:P.map(()=>eq)}}})();
+let si=2,sk=5,wt='opt';
+const geo=w=>{const x0=112,wx=62,x1=w-2*wx-34;return{x0,x1,cw:(x1-x0)/12,wx,xw:x1+28}};
+const sub=(g,b,s,x,y,hat)=>{text(g,b,x,y,'left',INK,18,1);font(g,18,1);const q=g.measureText(b).width;if(hat){line(g,[[x+q*.2,y-9],[x+q*.55,y-13],[x+q*.9,y-9]],INK,1.1)}text(g,s,x+q+1,y+6,'left',INK,13)};
+function mat(g,G,y,rh){E.A.forEach((r,i)=>{sub(g,'a',(i+1)+'',70,y+i*rh+rh/2);r.forEach((v,k)=>{g.fillStyle=hue(E.P[i].a,1-.2*clamp(v/110,0,1),.1*clamp(v/110,0,1));g.fillRect(G.x0+k*G.cw+1,y+i*rh+1,G.cw-2,rh-2);text(g,num(v),G.x0+(k+.5)*G.cw,y+i*rh+rh/2+1,'center',v?INK:'#999',17)})})}
+const f7=Fig('c7',566,(g,w,h)=>{const G=geo(w);G.x1=w-8;G.cw=(G.x1-G.x0)/12;const ty=58,ry=84,rr=24,my=ry+8*rr+44,rh=30;f7.G=G;f7.my=my;f7.rh=rh;f7.ry=ry;f7.rr=rr;
+  g.fillStyle='#f4f4f1';g.fillRect(G.x0+sk*G.cw,6,G.cw,my+8*rh-6);
+  text(g,'arm angle θ',0,32,'left',INK,16,1);line(g,range(121).map(i=>[G.x0+i/120*(G.x1-G.x0),ty-E.mv(.2+i*.02)/(290*D)*50]),INK,1.6);
+  text(g,'0°',G.x0-8,ty,'right',SOFT,15);text(g,'290°',G.x0-8,ty-48,'right',SOFT,15);line(g,[[G.x0,ty],[G.x1,ty]],LINE,1);
+  for(let k=0;k<=12;k++)line(g,[[G.x0+k*G.cw,ry],[G.x0+k*G.cw,ry+8*rr]],LINE,1);
+  text(g,'spikes',0,ry+12,'left',INK,16,1);E.P.forEach((p,i)=>text(g,i+1+'',88,ry+(i+.5)*rr,'center',INK,16));
+  g.fillStyle=hue(E.P[si].a,.93,.05);g.fillRect(G.x0+sk*G.cw,ry+si*rr+1,G.cw,rr-2);
+  g.lineWidth=1.5;g.strokeStyle=INK;g.beginPath();for(const[i,t]of E.sp){const x=G.x0+t/2400*(G.x1-G.x0),y=ry+i*rr;g.moveTo(x,y+4);g.lineTo(x,y+rr-4)}g.stroke();
+  text(g,'rates (Hz)',0,my+rh/2,'left',INK,16,1);mat(g,G,my,rh);
+  g.strokeStyle=INK;g.lineWidth=1.8;g.strokeRect(G.x0+sk*G.cw,ry+si*rr,G.cw,rr);g.strokeRect(G.x0+sk*G.cw,my+si*rh,G.cw,rh);line(g,[[G.x0+(sk+.5)*G.cw,ry+(si+1)*rr],[G.x0+(sk+.5)*G.cw,my]],INK,.8,[2,3]);
+  for(let k=0;k<12;k++)text(g,num(k*.2,1)+'–'+num(k*.2+.2,1),G.x0+(k+.5)*G.cw,my+8*rh+14,'center',SOFT,14);text(g,'time window (s)',(G.x0+G.x1)/2,my+8*rh+36,'center',INK,16,1)});
+const est=(W,k,j)=>E.A.reduce((s,r,i)=>s+r[k]*W[i][j],0);
+const f8=Fig('c8',584,(g,w,h)=>{const G=geo(w),W=E.W[wt],my=34,rh=30,oy=my+8*rh+36,rr=27;f8.G=G;
+  g.fillStyle='#f4f4f1';g.fillRect(G.x0+sk*G.cw,my-8,G.cw,h-my-16);
+  text(g,'responses',0,my+rh/2,'left',INK,16,1);mat(g,G,my,rh);text(g,'×',G.x1+14,my+4*rh,'center',INK,24);text(g,'weights',G.xw+G.wx,my-24,'center',INK,16,1);
+  for(const j of[0,1]){const x=G.xw+j*G.wx;W.forEach((r,i)=>{g.fillStyle='#f1f1ee';g.fillRect(x+1,my+i*rh+1,G.wx-2,rh-2);text(g,num(r[j],4),x+G.wx/2,my+i*rh+rh/2+1,'center',INK,16)});sub(g,'w','i'+(j+1),x+G.wx/2-12,my+8*rh+12)}
+  g.strokeStyle=INK;g.lineWidth=1.8;g.strokeRect(G.x0+sk*G.cw,my,G.cw,8*rh);g.strokeRect(G.xw,my,G.wx*2,8*rh);
+  [0,1].forEach(j=>{const y=oy+j*(2*rr+10);text(g,j?'vertical':'horizontal',0,y+rr,'left',INK,16,1);sub(g,'y',''+(j+1),82,y+rr*.5,1);sub(g,'y',''+(j+1),82,y+rr*1.5);
+    for(let k=0;k<12;k++){const x=G.x0+k*G.cw;g.fillStyle='oklch(0.93 0.035 250)';g.fillRect(x+1,y+1,G.cw-2,rr-2);text(g,num(est(W,k,j),2),x+G.cw/2,y+rr*.5+1,'center',INK,16);text(g,num([Math.cos,Math.sin][j](E.th[k]),2),x+G.cw/2,y+rr*1.5,'center',SOFT,16)}
+    text(g,'decoded',G.x1+12,y+rr*.5,'left',INK,16,1);text(g,'true',G.x1+12,y+rr*1.5,'left',SOFT,16,1)});
+  const py=oy+4*rr+34,ph=h-py-12;[0,1].forEach(j=>{const hw=ph/2-6,cy=py+hw/2+j*(hw+12),Y=v=>cy-v*hw*.4,X=k=>G.x0+(k+.5)*G.cw;line(g,[[G.x0,cy],[G.x1,cy]],LINE,1);
+    g.save();g.beginPath();g.rect(0,cy-hw/2-6,w,hw+12);g.clip();line(g,range(111).map(i=>[G.x0+(i/10+.5)*G.cw,Y([Math.cos,Math.sin][j](E.mv(.2+(i/10+.5)*.2)))]),INK,1.3);range(12).forEach(k=>dot(g,X(k),Y(est(W,k,j)),k===sk?6:4.2,EST));g.restore();sub(g,'y',''+(j+1),82,cy)})});
+function up7(){f7.paint();f8.paint();$('i7').value=si+1;$('k7').value=sk+1;$('oi7').textContent=si+1;$('ok7').textContent=`${num(sk*.2,1)}–${num(sk*.2+.2,1)} s`;
+  const c=E.C[si][sk];$('t7').textContent=`Neuron ${si+1} fired ${c} ${c===1?'spike':'spikes'} in this window of 0.2 s, hence a firing rate of ${c} / 0.2 = ${c*5} Hz.`;
+  const W=E.W[wt];let e=0;for(let k=0;k<12;k++)for(const j of[0,1])e+=(est(W,k,j)-[Math.cos,Math.sin][j](E.th[k]))**2/12;$('t8').textContent=`Mean squared error over this movement: ${num(e,e<.1?3:2)}.`;
+  const row=(h,f,s,c='')=>`<tr class="${c}"><th scope="row">${h}</th>${range(8).map(i=>`<td>${f(i)}</td>`).join('')}<td>${s}</td></tr>`,i=(a,b)=>`<i>${a}</i><sub>${b}</sub>`;
+  $('sum8').innerHTML=`<table><thead><tr><th scope="col">neuron <i>i</i></th>${range(8).map(i=>`<th scope="col">${i+1}</th>`).join('')}<th scope="col">sum</th></tr></thead><tbody>`+row(i('a','i')+' (Hz)',q=>num(E.A[q][sk]),'')+[0,1].map(j=>row(i('a','i')+' × '+i('w','i'+(j+1)),q=>num(E.A[q][sk]*W[q][j],2),num(est(W,sk,j),2),'sum')).join('')+'</tbody></table>'}
+bind('i7','oi7',v=>v,v=>{si=v-1;up7()});bind('k7','ok7',v=>v,v=>{sk=v-1;up7()});seg('s8',v=>{wt=v;up7()});
+f7.c.addEventListener('click',e=>{const b=f7.c.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top,k=Math.floor((x-f7.G.x0)/f7.G.cw);if(k<0||k>11)return;sk=k;const i=y<f7.my-12?Math.floor((y-f7.ry)/f7.rr):Math.floor((y-f7.my)/f7.rh);if(i>=0&&i<8)si=i;up7()});
+f8.c.addEventListener('click',e=>{const k=Math.floor((e.clientX-f8.c.getBoundingClientRect().left-f8.G.x0)/f8.G.cw);if(k>=0&&k<12){sk=k;up7()}});
+
+/* ---------- full decoder ---------- */
+let DEC=null,ERR=[];
+const NS=[2,3,4,6,8,12,16,24,32,48,64,100,140,200];
+function fitAll(){if(!REC)REC={tr:record(POP,trainTh,30000,91),te:record(POP,testTh,16000,92)};
+  const tr=sample(REC.tr,win9,50),te=sample(REC.te,win9,50),M=gram(tr.A,[tr.Th.map(Math.cos),tr.Th.map(Math.sin)]),T=te.Th.length;
+  const fit=ix=>{const W=solve(M,ix);let a=0,b=0;const u=ix.map(i=>[Math.cos(POP[i].a),Math.sin(POP[i].a)]);
+    const proj=(S,w,t)=>{let x=0,y=0;for(let q=0;q<ix.length;q++){const v=S.A[ix[q]][t];x+=v*w(q,0);y+=v*w(q,1)}return[x,y]};
+    for(let t=0;t<tr.Th.length;t+=3){const[x,y]=proj(tr,(q,j)=>u[q][j],t);a+=x*Math.cos(tr.Th[t])+y*Math.sin(tr.Th[t]);b+=x*x+y*y}
+    const k=a/(b||1);let e1=0,e2=0;for(let t=0;t<T;t++){const p=proj(te,(q,j)=>W[j][q],t),v=proj(te,(q,j)=>u[q][j],t);e1+=adiff(Math.atan2(p[1],p[0]),te.Th[t])**2;e2+=adiff(Math.atan2(v[1],v[0]),te.Th[t])**2}
+    return{W,u:u.map(p=>[p[0]*k,p[1]*k]),e1:Math.sqrt(e1/T)/D,e2:Math.sqrt(e2/T)/D}};
+  return{fit}}
+let FIT=null,fitT=0;
+function refitN(){DEC=FIT.fit(range(N9));$('t9').textContent=`Typical error with ${N9} neurons: ${num(DEC.e1,1)}° for the optimal linear decoder, ${num(DEC.e2,1)}° for the population vector.`;f9e.paint()}
+function refit(){FIT=fitAll();const r=rng(5);ERR=NS.map(n=>{let a=0,b=0;const K=n===200?1:n<20?40:6;for(let k=0;k<K;k++){const ix=range(200);for(let i=0;i<n;i++){const j=i+Math.floor(r()*(200-i));[ix[i],ix[j]]=[ix[j],ix[i]]}const f=FIT.fit(ix.slice(0,n));a+=f.e1**2/K;b+=f.e2**2/K}return[n,Math.sqrt(a),Math.sqrt(b)]});refitN()}
+const A9=Arm(9),H9=[];
+const f9=Fig('c9',sq,(g,w,h)=>{const R=h/2-46,[cx,cy]=plane(g,w,h,R);limb(g,cx,cy,R,A9.th);const q=H9[H9.length-1];if(q){g.save();g.beginPath();g.rect(0,0,w,h);g.clip();arrow(g,cx,cy,cx+q[5]*R,cy-q[6]*R,PV,4.5);arrow(g,cx,cy,cx+q[3]*R,cy-q[4]*R,EST,4.5);g.restore()}});
+const f9r=Fig('c9r',sq,(g,w,h)=>{const now=L9.t,H=(h-34)/2;[0,1].forEach(j=>{const{X,Y}=axes(g,{x0:40,x1:w-6,y0:30+j*H,y1:j*H+H-2,xr:[-4000,0],yr:[-1.45,1.45],yt:[-1,0,1],yl:j?'vertical position':'horizontal position'});line(g,[[40,Y(0)],[w-6,Y(0)]],LINE,1);
+    g.save();g.beginPath();g.rect(40,30+j*H,w,H-30);g.clip();for(const[o,c,lw]of[[5,PV,2],[3,EST,2.4],[1,INK,1.5]])line(g,H9.map(q=>[X(q[0]-now),Y(q[o+j])]),c,lw);g.restore()});
+  text(g,'4 s ago',40,h-12,'left',SOFT,15,1);text(g,'now',w-6,h-12,'right',SOFT,15,1)});
+const f9e=Fig('c9e',300,(g,w,h)=>{if(!ERR.length)return;const lx=Math.log,mx=Math.min(90,Math.max(...ERR.map(e=>e[2]),...ERR.map(e=>e[1]))*1.08),yt=mx>60?[0,30,60,90]:[0,20,40,60];
+  const{X,Y}=axes(g,{x0:50,x1:w-16,y0:34,y1:h-52,xr:[lx(2),lx(200)],yr:[0,mx],xt:[2,5,10,20,50,100,200].map(n=>[lx(n),''+n]),yt:yt.filter(v=>v<=mx),xl:'number of neurons N (logarithmic axis)',yl:'decoding error (degrees)'});
+  for(const[k,c]of[[2,PV],[1,EST]]){line(g,ERR.map(e=>[X(lx(e[0])),Y(Math.min(mx,e[k]))]),c,2.6);ERR.forEach(e=>dot(g,X(lx(e[0])),Y(Math.min(mx,e[k])),3.6,c))}
+  if(DEC){line(g,[[X(lx(N9)),Y(0)],[X(lx(N9)),34]],'#999',1,[2,4]);dot(g,X(lx(N9)),Y(Math.min(mx,DEC.e2)),6.5,'#fff',PV);dot(g,X(lx(N9)),Y(Math.min(mx,DEC.e1)),6.5,'#fff',EST);text(g,'present population',X(lx(N9))+(N9>40?-8:8),42,N9>40?'right':'left',SOFT,15,1)}});
+const L9=Live('b9',[f9,f9r],(dt,t)=>{A9.step(dt,t,$('m9').checked,N9);if(t%16===0&&DEC){const r=A9.S.rates(t,win9,N9);let a=0,b=0,c=0,d=0;for(let i=0;i<N9;i++){a+=r[i]*DEC.W[0][i];b+=r[i]*DEC.W[1][i];c+=r[i]*DEC.u[i][0];d+=r[i]*DEC.u[i][1]}H9.push([t,Math.cos(A9.th),Math.sin(A9.th),a,b,c,d]);while(H9.length&&H9[0][0]<t-4100)H9.shift()}},()=>{f9.paint();f9r.paint()});
+dragging(f9.c,toAngle(f9,a=>{$('m9').checked=false;A9.th=a;L9.on||L9.set(true)}));keys(f9.c,(a,b)=>{$('m9').checked=false;A9.th+=(b||-a)*5*D;L9.on||L9.set(true)});
+$('m9').onchange=()=>L9.on||L9.set(true);
+const later=fn=>{clearTimeout(fitT);fitT=setTimeout(fn,60)};
+bind('n9','on9',v=>num(v),v=>{N9=v;refitN();L9.dirty=true});bind('w9','ow9',v=>num(v)+' ms',v=>{win9=v;later(refit)});
+seg('s9',v=>{clustered=!!+v;newPop()});
+
+/* ---------- opening raster ---------- */
+const HERO=(()=>{const th=t=>(180+95*Math.sin(1.05*t-.9)+52*Math.sin(2.3*t+.6))*D,P=makePop(100,33).map((p,i)=>({...p,a:(i+.5)/100*2*PI})),tr=sample(record(P,trainTh,20000,71),200,50),W=solve(gram(tr.A,[tr.Th.map(Math.cos),tr.Th.map(Math.sin)]),range(100));
+  const G=new Group(100,72),J=new Float64Array(100),S=new Spikes(1e9);for(let t=0;t<6400;t++){const a=th(t/1000);P.forEach((p,i)=>J[i]=p.al*Math.cos(a-p.a)+p.b);G.step(J,1,i=>S.add(t,i))}
+  const L=[];for(let t=200;t<=6400;t+=25){let x=0,y=0;for(let k=0;k<S.t.length;k++)if(S.t[k]>t-200&&S.t[k]<=t){x+=W[0][S.i[k]];y+=W[1][S.i[k]]}L.push([t-100,mod(Math.atan2(y,x),2*PI)])}return{P,S,L}})();
+const fh=Fig('hero',0,(g,w,h)=>{const st=h/104,yA=a=>h-(a/(2*PI)*100+1.5)*st;
+  raster(g,HERO.S,6300,6200,0,w,i=>h-(i+2)*st,st*.82,i=>hue(Math.round(HERO.P[i].a/(10*D))*10*D,.75,.105));
+  const p=HERO.L.map(([t,a])=>[(t-100)/6200*w,yA(a)]);line(g,p,'#fff',7);line(g,p,INK,2.6)});
+
+/* ---------- start ---------- */
+for(const f of all){f.size();sizeObs.observe(f.c);seeObs.observe(f.c)}
+up7();say1();say2();
+for(const L of live){for(let i=0;i<600;i++){L.t++;L.step(1,L.t)}L.paint()}
+setTimeout(()=>{refit();for(let i=0;i<4000;i++){L9.t++;L9.step(1,L9.t)}L9.paint();requestAnimationFrame(t=>{last=t;tick(t)})},30);
+document.fonts?.ready.then(()=>all.forEach(f=>f.paint()));
+for(const s of['400 16px','italic 400 16px'])document.fonts?.load(s+' "EB Garamond"').then(()=>all.forEach(f=>f.paint())).catch(()=>{});
+}
+</script>
+</body>
+</html>
