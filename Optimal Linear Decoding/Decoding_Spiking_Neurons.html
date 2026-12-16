@@ -93,6 +93,7 @@ tr.now{background:#f0f7f2}
 tr.now .hi{background:#b3dfc5}
 select{appearance:none;padding-right:32px;background:linear-gradient(45deg,transparent 50%,#222 50%) calc(100% - 16px) center/6px 6px no-repeat,linear-gradient(135deg,#222 50%,transparent 50%) calc(100% - 10px) center/6px 6px no-repeat}
 footer{padding:24px 0 48px;flex-wrap:wrap}
+.footer-info{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 10px;color:#525e5b;font-size:13px}
 [hidden]{display:none!important}
 @media(max-width:980px){body{width:90%;font-size:18px}.intro li{font-size:17px}.split{grid-template-columns:42% 1fr;gap:4%}.experiment{grid-template-columns:39% 1fr;gap:3%}nav{padding-left:7%}}
 @media(max-width:760px){.split,.pair,.experiment{grid-template-columns:1fr;gap:25px}.hero{grid-template-columns:1fr .8fr}.hero p{font-size:18px}h1{font-size:6.5vw}.intro{grid-template-columns:1fr}.intro>div{padding:0 0 18px}nav{border-left:0;border-top:1px solid var(--line);padding:18px 0 0}section{padding:34px 0}header>a{font-size:13px;letter-spacing:.05em;gap:8px}header div{gap:14px}header a,header button{font-size:14px}section h2{gap:13px;margin-bottom:18px}section h2:before{width:37px;height:37px;font-size:16px}.eq{font-size:21px}details{padding:0 13px}}
@@ -244,7 +245,12 @@ footer{padding:24px 0 48px;flex-wrap:wrap}
 <p>Eliasmith &amp; Anderson (2003). <i>Neural Engineering</i>. MIT Press. See the treatment of representation and linear decoders.</p>
 <p>Gerstner, Kistler, Naud &amp; Paninski (2014). <a href="https://neuronaldynamics.epfl.ch/online/Ch1.S3.html">Neuronal Dynamics, §1.3</a>. Cambridge University Press.</p></details>
 </section></main>
-<footer><span>NeuroAI Explainers</span><a href="#contents">Contents</a><a href="#top">Back to top</a></footer>
+<footer><span>NeuroAI Explainers</span><a href="#contents">Contents</a><a href="#top">Back to top</a>
+<div class="footer-info" aria-label="Explainer information">
+<span>Conceived, curated, maintained and reviewed by <a href="https://neuro.nl/research/MarioNegrello">Mario Negrello</a></span>
+<span aria-hidden="true">·</span><span>Revision 1</span><span aria-hidden="true">·</span><time datetime="2026-12-16">16 December 2026</time>
+<span aria-hidden="true">·</span><span>Source commit <a href="https://github.com/MRIO/NeuroAI_explainers/commit/36ddc69">36ddc69</a></span>
+</div></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)],val=id=>+$(id).value,put=(id,v)=>$(id).textContent=v;
